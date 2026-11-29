@@ -5,9 +5,9 @@ $mode = $mode ?? 'app';
     </main>
 
 <?php if ($mode === 'welcome'): ?>
-    <footer class="copy">
+    <footer class="copy footer-lander">
         <p><?= e(ALAMAT_SINGKAT) ?></p>
-        <p><?= e(JAM_BUKA) ?> · <?= e(KONTAK_WA) ?> · <?= e(KONTAK_EMAIL) ?></p>
+        <p><?= e(JAM_BUKA) ?> • <?= e(KONTAK_EMAIL) ?></p>
         <p>&copy; <?= date('Y') ?> <?= e(APP_NAME) ?></p>
     </footer>
 <?php elseif ($mode === 'auth'): ?>

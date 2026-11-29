@@ -1108,7 +1108,7 @@ summary:focus-visible {
 :root {
     --font-head: 'Bricolage Grotesque', 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
     --text: #e8e1d6;
-    --muted: #b8afa2;                     
+    --muted: #b8afa2;
     --logo: url("../img/logo.svg");
 }
 
@@ -1210,7 +1210,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
     height: 40px;
     border-radius: 50%;
     object-fit: cover;
-    
+
 }
 
 /* ---------- 6. Beranda: rata tengah, foto sebagai latar ---------- */
@@ -1311,7 +1311,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
 .stepper { display: inline-flex; align-items: center; gap: 6px; }
 
 .stepper button {
-    display: grid;  
+    display: grid;
     place-items: center;
     width: 38px;
     height: 38px;
@@ -1509,4 +1509,345 @@ main > .hero { flex: 1; padding-bottom: 72px; }
 /* HP sangat sempit (< 340px): 1 kolom supaya tidak sesak */
 @media (max-width: 339px) {
     .menu-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ========================================
+   18. BERANDA: HERO RATA KIRI + CARA PESAN
+======================================= */
+
+main:has(> .hero.hero-food) { display: block; }
+main > .hero.hero-food { flex: none; }
+
+.hero.hero-food {
+    justify-content: flex-start;
+    align-items: center;
+    min-height: 620px;
+    padding: 96px var(--gutter) 88px;
+    text-align: left;
+    background:
+        linear-gradient(90deg, rgba(20, 17, 14, 0.96) 0%, rgba(20, 17, 14, 0.88) 52%, rgba(20, 17, 14, 0.62) 82%, rgba(20, 17, 14, 0.78) 100%),
+        url("../img/bg.jpg") center / cover no-repeat,
+        var(--dark);
+}
+
+.hero.hero-food .hero-content { max-width: 720px; }
+
+.hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    max-width: 100%;
+    margin-bottom: 28px;
+    padding: 9px 16px;
+    border: 1px solid rgba(245, 166, 35, 0.25);
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.65);
+    color: #e8e1d6;
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1.5;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.hero-dot {
+    flex-shrink: 0;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #34d399;
+    box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.18);
+}
+
+.hero.hero-food h1 {
+    margin-bottom: 14px;
+    font-size: clamp(2.1rem, 4.2vw, 3.1rem);
+    line-height: 1.16;
+    color: #f4efe8;
+}
+
+.hero.hero-food h1 span { display: block; color: #f5a623; }
+
+.hero.hero-food .hero-description {
+    max-width: 36rem;
+    margin: 0;
+    color: #d8cfc3;
+    font-size: 1.05rem;
+    line-height: 1.55;
+}
+
+.hero-cta {
+    margin-top: 32px;
+    padding-top: 28px;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.hero-cta-text {
+    margin-bottom: 24px;
+    color: #ffffff;
+    font-size: 1rem;
+    line-height: 1.5;
+}
+
+.hero-cta-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 14px 24px;
+    border-radius: 12px;
+    background: #f5a623;
+    color: #14110e;
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.hero-cta-btn:hover { background: var(--gold-light); transform: translateY(-1px); }
+
+@media (min-width: 768px) {
+    .hero-cta-text { white-space: nowrap; }
+}
+
+/* ---------- Section "Cara pesan" ---------- */
+.cara-pesan { padding: 64px var(--gutter) 72px; }
+
+.cara-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px 24px;
+    margin-bottom: 28px;
+}
+
+.cara-eyebrow {
+    margin-bottom: 8px;
+    color: var(--gold);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+
+.cara-head h2 {
+    font-size: clamp(1.8rem, 3vw, 2.4rem);
+    font-weight: 800;
+    line-height: 1.15;
+    color: var(--cream);
+}
+
+.cara-sub { max-width: 26rem; color: var(--muted); font-size: 0.95rem; line-height: 1.55; }
+
+.cara-card {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    background: #161310;
+}
+
+.cara-step { padding: 32px 28px; }
+.cara-step + .cara-step { border-left: 1px solid rgba(255, 255, 255, 0.08); }
+
+.cara-num {
+    display: inline-grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    margin-bottom: 18px;
+    border-radius: 10px;
+    background: var(--gold-soft);
+    color: var(--gold);
+    font: 800 0.9rem var(--font-head);
+}
+
+.cara-step h3 { margin-bottom: 8px; font-size: 1.08rem; font-weight: 700; color: var(--cream); }
+.cara-step p { color: var(--muted); font-size: 0.9rem; line-height: 1.6; }
+
+@media (max-width: 900px) {
+    .cara-card { grid-template-columns: minmax(0, 1fr); }
+    .cara-step { padding: 26px 24px; }
+    .cara-step + .cara-step { border-left: 0; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+}
+
+@media (max-width: 600px) {
+    .hero.hero-food { min-height: 0; padding: 48px 20px 64px; }
+    .hero-badge { padding: 8px 13px; border-radius: 12px; align-items: flex-start; font-size: 10.5px; letter-spacing: 0.05em; }
+    .hero-dot { margin-top: 4px; }
+    .hero.hero-food h1 { font-size: 2.05rem; }
+    .hero.hero-food .hero-description { font-size: 1rem; }
+    .hero-cta { margin-top: 26px; padding-top: 22px; }
+    .hero-cta-text { white-space: normal; font-size: 0.95rem; }
+    .hero-cta-btn { width: 100%; }
+    .cara-pesan { padding: 48px 20px 56px; }
+}
+
+/* ========================================
+   19. BERANDA: LOKASI & BANNER AJAKAN
+======================================= */
+
+.lokasi,
+.banner-wrap {
+    width: 100%;
+    max-width: 1152px;
+    margin: 0 auto;
+    padding-left: 16px;
+    padding-right: 16px;
+}
+
+.lokasi { padding-top: 56px; padding-bottom: 56px; }
+.banner-wrap { padding-bottom: 56px; }
+
+.lokasi-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    gap: 32px;
+}
+
+/* ---------- Peta ---------- */
+.lokasi-map {
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    background: #1c1814;
+}
+
+.lokasi-map iframe {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    border: 0;
+    filter: invert(90%) hue-rotate(180deg) contrast(95%);
+}
+
+.lokasi-map-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+    padding: 14px 20px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    background: #161310;
+}
+
+.lokasi-map-foot p { display: flex; align-items: center; gap: 8px; color: #d8cfc3; font-size: 13px; line-height: 1.4; }
+.lokasi-dot { flex-shrink: 0; width: 8px; height: 8px; border-radius: 50%; background: #f5a623; }
+.lokasi-map-foot a { color: #f5a623; font-size: 13px; font-weight: 700; white-space: nowrap; }
+.lokasi-map-foot a:hover { color: var(--gold-light); text-decoration: underline; }
+
+/* ---------- Keterangan lokasi ---------- */
+.lokasi-eyebrow {
+    margin-bottom: 10px;
+    color: #f5a623;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+
+.lokasi-info h2 { font-size: clamp(1.5rem, 2.4vw, 1.875rem); font-weight: 800; line-height: 1.25; color: #f4efe8; }
+.lokasi-desc { margin-top: 14px; color: #d8cfc3; font-size: 0.95rem; line-height: 1.7; }
+.lokasi-desc strong { color: #f4efe8; font-weight: 700; }
+
+.lokasi-row { display: flex; gap: 12px; margin-top: 18px; }
+
+.lokasi-ic {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    border: 1px solid rgba(245, 166, 35, 0.25);
+    border-radius: 8px;
+    background: rgba(245, 166, 35, 0.12);
+    color: #f5a623;
+}
+
+.lokasi-ic svg { width: 16px; height: 16px; }
+.lokasi-row strong { display: block; margin-bottom: 2px; color: var(--cream); font-size: 0.9rem; }
+.lokasi-row p { color: #d8cfc3; font-size: 0.9rem; line-height: 1.5; }
+
+.lokasi-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 24px;
+    padding: 10px 20px;
+    border: 1px solid rgba(245, 166, 35, 0.5);
+    border-radius: 12px;
+    background: rgba(245, 166, 35, 0.12);
+    color: #f5a623;
+    font-size: 0.9rem;
+    font-weight: 700;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.lokasi-btn:hover { background: rgba(245, 166, 35, 0.22); color: var(--gold-light); }
+
+/* ---------- Banner ajakan ---------- */
+.banner-cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 28px 36px;
+    border: 1px solid rgba(245, 166, 35, 0.28);
+    border-radius: 18px;
+    background: linear-gradient(135deg, #1f1a14 0%, #161310 100%);
+}
+
+.banner-copy { max-width: 42rem; }
+
+.banner-eyebrow {
+    margin-bottom: 8px;
+    color: #f5a623;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+
+.banner-copy h3 { font-size: clamp(1.25rem, 2vw, 1.5rem); font-weight: 800; line-height: 1.3; color: #f4efe8; }
+.banner-copy p:last-child { margin-top: 8px; color: #d8cfc3; font-size: 0.95rem; line-height: 1.6; }
+
+.banner-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    padding: 14px 24px;
+    border-radius: 12px;
+    background: #f5a623;
+    color: #14110e;
+    font-size: 0.95rem;
+    font-weight: 700;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.banner-btn:hover { background: #ffc15a; transform: translateY(-1px); }
+
+@media (min-width: 640px) {
+    .lokasi { padding-top: 64px; padding-bottom: 64px; }
+    .banner-wrap { padding-bottom: 64px; }
+    .lokasi,
+    .banner-wrap { padding-left: 24px; padding-right: 24px; }
+}
+
+@media (min-width: 1024px) {
+    .lokasi-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 40px; }
+    .lokasi-map { grid-column: span 7; }
+    .lokasi-info { grid-column: span 5; }
+}
+
+@media (max-width: 600px) {
+    .lokasi-map iframe { aspect-ratio: 4 / 3; min-height: 220px; }
+    .lokasi-btn { display: flex; width: 100%; justify-content: center; }
+    .banner-cta { flex-direction: column; align-items: flex-start; padding: 24px; }
+    .banner-btn { width: 100%; }
 }
