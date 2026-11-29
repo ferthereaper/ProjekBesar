@@ -38,7 +38,7 @@ if (!defined('APP_NAME')) {
     // "Lapak" = pedagang + akun pengguna
     define('SQL_LAPAK',
         "(SELECT p.id_pedagang AS id, p.nama_tenant AS nama_lapak, p.kategori_lapak AS kategori,
-                 p.ukuran_tenant::text AS ukuran, p.nomor_telepon AS no_telepon, p.id_pengguna AS owner_id,
+                 p.nomor_telepon AS no_telepon, p.id_pengguna AS owner_id,
                  p.status_toko::text AS status_toko, u.nama_pengguna AS username, u.email_pengguna AS email,
                  (p.logo IS NOT NULL) AS punya_logo
           FROM pedagang p

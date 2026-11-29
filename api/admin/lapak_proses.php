@@ -37,7 +37,6 @@ if ($aksi === 'hapus' && $id) {
 $in = [
     'nama_lapak'    => trim((string) ($_POST['nama_lapak'] ?? '')),
     'kategori'      => trim((string) ($_POST['kategori'] ?? '')),
-    'ukuran'        => (string) ($_POST['ukuran'] ?? ''),
     'no_telepon'    => trim((string) ($_POST['no_telepon'] ?? '')),
     'username'      => trim((string) ($_POST['username'] ?? '')),
     'email'         => trim((string) ($_POST['email'] ?? '')),
@@ -48,7 +47,6 @@ $balik = 'api/admin/lapak_form.php' . ($id ? '?id=' . $id : '');
 $errors = [];
 if ($in['nama_lapak'] === '' || mb_strlen($in['nama_lapak']) > 150) { $errors[] = 'Nama lapak wajib diisi (maks. 150 karakter).'; }
 if ($in['kategori'] === '' || mb_strlen($in['kategori']) > 100) { $errors[] = 'Kategori wajib diisi (maks. 100 karakter).'; }
-if (!in_array($in['ukuran'], ['kecil', 'sedang', 'besar'], true)) { $errors[] = 'Pilih ukuran tenant.'; }
 if (!preg_match('/^[0-9+\- ]{6,20}$/', $in['no_telepon'])) { $errors[] = 'No telepon tidak valid.'; }
 if (!$id) {
     if (!preg_match('/^[A-Za-z0-9_.]{3,30}$/', $in['username'])) { $errors[] = 'Username penjual 3–30 karakter (huruf, angka, titik, garis bawah).'; }
@@ -74,8 +72,8 @@ try {
             throw new RuntimeException('Lapak tidak ditemukan.');
         }
         $pdo->prepare(
-            'UPDATE pedagang SET nama_tenant = ?, kategori_lapak = ?, ukuran_tenant = ?, nomor_telepon = ? WHERE id_pedagang = ?'
-        )->execute([$in['nama_lapak'], $in['kategori'], $in['ukuran'], $in['no_telepon'], $id]);
+            'UPDATE pedagang SET nama_tenant = ?, kategori_lapak = ?, nomor_telepon = ? WHERE id_pedagang = ?'
+        )->execute([$in['nama_lapak'], $in['kategori'], $in['no_telepon'], $id]);
 
         if ($password !== '' && $lama['owner_id']) {
             $pdo->prepare('UPDATE pengguna SET kata_sandi = ? WHERE id_pengguna = ?')
@@ -95,9 +93,9 @@ try {
         $ownerId = (int) $st->fetchColumn();
 
         $st = $pdo->prepare(
-            'INSERT INTO pedagang (id_pengguna, nama_tenant, kategori_lapak, ukuran_tenant, nomor_telepon) VALUES (?, ?, ?, ?, ?) RETURNING id_pedagang'
+            'INSERT INTO pedagang (id_pengguna, nama_tenant, kategori_lapak, nomor_telepon) VALUES (?, ?, ?, ?) RETURNING id_pedagang'
         );
-        $st->execute([$ownerId, $in['nama_lapak'], $in['kategori'], $in['ukuran'], $in['no_telepon']]);
+        $st->execute([$ownerId, $in['nama_lapak'], $in['kategori'], $in['no_telepon']]);
         $st->fetchColumn();
         $pesan = 'Lapak dan akun penjual berhasil ditambahkan.';
     }

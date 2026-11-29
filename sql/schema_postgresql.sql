@@ -15,9 +15,6 @@ DO $$ BEGIN
     IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'status_meja') THEN
         CREATE TYPE public.status_meja AS ENUM ('tersedia', 'terisi', 'dipesan');
     END IF;
-    IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'ukuran_tenant') THEN
-        CREATE TYPE public.ukuran_tenant AS ENUM ('kecil', 'sedang', 'besar');
-    END IF;
     IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'status_toko') THEN
         CREATE TYPE public.status_toko AS ENUM ('buka', 'tutup');
     END IF;
@@ -55,7 +52,6 @@ CREATE TABLE IF NOT EXISTS public.pedagang (
     id_pengguna    integer NOT NULL UNIQUE REFERENCES public.pengguna(id_pengguna),
     nama_tenant    varchar(150) NOT NULL,
     kategori_lapak varchar(100) NOT NULL,
-    ukuran_tenant  public.ukuran_tenant NOT NULL DEFAULT 'sedang',
     nomor_telepon  varchar(30),
     status_toko    public.status_toko NOT NULL DEFAULT 'buka',
     logo           bytea,
@@ -132,6 +128,10 @@ ALTER TABLE public.menu     ADD COLUMN IF NOT EXISTS gambar_mime varchar(50);
 -- (b) Buang fitur sewa. PERHATIAN: data di tabel sewa_lapak akan terhapus permanen.
 DROP TABLE IF EXISTS public.sewa_lapak;
 DROP TYPE  IF EXISTS public.status_sewa;
+
+-- (c) Buang ukuran tenant (tidak dipakai lagi). PERHATIAN: isi kolom ukuran_tenant akan hilang.
+ALTER TABLE public.pedagang DROP COLUMN IF EXISTS ukuran_tenant;
+DROP TYPE  IF EXISTS public.ukuran_tenant;
 
 -- ---------- 4. Index pendukung ----------
 CREATE INDEX IF NOT EXISTS idx_pesanan_pedagang_status ON public.pesanan (id_pedagang, status_pesanan);
