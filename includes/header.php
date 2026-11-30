@@ -68,7 +68,7 @@ $navBeranda = url('api/index.php');
     <?php endif; ?>
 <?php elseif ($mode === 'auth'): ?>
     <header class="bn auth-header">
-        <a href="<?= e($navBeranda) ?>" class="bn-brand"><?= e(APP_NAME) ?></a>
+        <a href="<?= e($navBeranda) ?>" class="bn-brand">
             <img src="<?= e(url('images/logo_bsf.jpeg')) ?>" alt="Logo" class="brand-logo">
             <span><?= e(APP_NAME) ?></span>
         </a>
@@ -77,7 +77,7 @@ $navBeranda = url('api/index.php');
     <main class="auth-container">
 <?php else: ?>
     <header class="bn">
-        <a href="<?= e($berandaUrl) ?>" class="bn-brand"><?= e(APP_NAME) ?>
+        <a href="<?= e($berandaUrl) ?>" class="bn-brand">
             <img src="<?= e(url('images/logo_bsf.jpeg')) ?>" alt="Logo" class="brand-logo">
             <span><?= e(APP_NAME) ?></span>
         </a>
