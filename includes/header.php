@@ -69,12 +69,18 @@ $navBeranda = url('api/index.php');
 <?php elseif ($mode === 'auth'): ?>
     <header class="bn auth-header">
         <a href="<?= e($navBeranda) ?>" class="bn-brand"><?= e(APP_NAME) ?></a>
+            <img src="<?= e(url('images/logo_bsf.jpeg')) ?>" alt="Logo" class="brand-logo">
+            <span><?= e(APP_NAME) ?></span>
+        </a>
         <a href="<?= e($navBeranda) ?>" class="bn-back"><i class="ic ic-arrow-left" aria-hidden="true"></i> Kembali</a>
     </header>
     <main class="auth-container">
 <?php else: ?>
     <header class="bn">
-        <a href="<?= e($berandaUrl) ?>" class="bn-brand"><?= e(APP_NAME) ?></a>
+        <a href="<?= e($berandaUrl) ?>" class="bn-brand"><?= e(APP_NAME) ?>
+            <img src="<?= e(url('images/logo_bsf.jpeg')) ?>" alt="Logo" class="brand-logo">
+            <span><?= e(APP_NAME) ?></span>
+        </a>
         <div class="bn-actions">
             <span class="user-chip"><?= e($login ? ($_SESSION['username'] ?? 'User') : 'Tamu') ?></span>
             <?php if ($login): ?>
