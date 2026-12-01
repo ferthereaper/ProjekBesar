@@ -1,6 +1,6 @@
 -- ============================================================
 -- Migrasi untuk skema Supabase yang sudah ada (pengguna, pedagang,
--- menu, pesanan, item_pesanan, pembayaran, meja).
+-- menu, pesanan, item_pesanan, pembayaran).
 --
 -- AMAN dijalankan berulang: hanya MENAMBAH (nilai enum, kolom, tabel),
 -- tidak menghapus / mengubah data yang sudah ada.
@@ -15,10 +15,6 @@
 ALTER TYPE peran_pengguna    ADD VALUE IF NOT EXISTS 'pelanggan';
 ALTER TYPE peran_pengguna    ADD VALUE IF NOT EXISTS 'pedagang';
 ALTER TYPE peran_pengguna    ADD VALUE IF NOT EXISTS 'admin';
-
-ALTER TYPE ukuran_tenant     ADD VALUE IF NOT EXISTS 'kecil';
-ALTER TYPE ukuran_tenant     ADD VALUE IF NOT EXISTS 'sedang';
-ALTER TYPE ukuran_tenant     ADD VALUE IF NOT EXISTS 'besar';
 
 ALTER TYPE status_toko       ADD VALUE IF NOT EXISTS 'buka';
 ALTER TYPE status_toko       ADD VALUE IF NOT EXISTS 'tutup';
@@ -61,5 +57,4 @@ ALTER TABLE public.menu          ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.pesanan       ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.item_pesanan  ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.pembayaran    ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.meja          ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.php_sessions  ENABLE ROW LEVEL SECURITY;

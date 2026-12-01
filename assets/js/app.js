@@ -143,4 +143,39 @@
     if (rf) {
         setTimeout(function () { window.location.reload(); }, parseInt(rf.getAttribute("data-refresh"), 10) * 1000);
     }
+
+    /* ---- Navbar Beranda: Toggle Menu Hamburger Mobile & Tab Aktif ---- */
+    var navToggle = document.querySelector("[data-nav-toggle]");
+    var navDrawer = document.querySelector("[data-nav-drawer]");
+    if (navToggle && navDrawer) {
+        var icOpen = navToggle.querySelector(".ic-open");
+        var icClose = navToggle.querySelector(".ic-close");
+
+        function setDrawer(buka) {
+            navDrawer.hidden = !buka;
+            navToggle.setAttribute("aria-expanded", buka ? "true" : "false");
+            if (icOpen) icOpen.hidden = buka;
+            if (icClose) icClose.hidden = !buka;
+        }
+
+        navToggle.addEventListener("click", function () {
+            setDrawer(navDrawer.hidden);
+        });
+
+        navDrawer.querySelectorAll("[data-nav-mobile-link]").forEach(function (link) {
+            link.addEventListener("click", function () {
+                setDrawer(false);
+            });
+        });
+    }
+
+    var navTabs = document.querySelectorAll("[data-nav-tab]");
+    if (navTabs.length) {
+        navTabs.forEach(function (tab) {
+            tab.addEventListener("click", function () {
+                navTabs.forEach(function (t) { t.classList.remove("active"); });
+                tab.classList.add("active");
+            });
+        });
+    }
 })();
