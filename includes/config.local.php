@@ -5,7 +5,7 @@ return [
     'DB_PORT'    => '5432',
     'DB_NAME'    => 'postgres',
     'DB_USER'    => 'postgres.vmxljrfceuyeyogmfqzs',
-    'DB_PASS'    => 'museumbrawijaya5',
+    'DB_PASS'    => 'Museumbrawijaya5',
     'DB_SSLMODE' => 'disable',  
 ];
 

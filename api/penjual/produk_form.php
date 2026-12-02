@@ -43,7 +43,7 @@ if (isset($_GET['id'])) {
 
             <div class="form-group">
                 <label for="harga">Harga (Rp)</label>
-                <input type="number" id="harga" name="harga" value="<?= e($produk['harga'] === '' ? '' : (int) $produk['harga']) ?>" min="0" max="100000000" required inputmode="numeric" placeholder="15000">
+                <input type="number" id="harga" name="harga" value="<?= e($produk['harga'] === '' ? '' : (int) $produk['harga']) ?>" min="1" max="100000000" required inputmode="numeric" placeholder="15000">
             </div>
 
             <div class="form-group">

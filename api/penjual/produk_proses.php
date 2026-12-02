@@ -37,7 +37,7 @@ $balik = 'api/penjual/produk_form.php' . ($id ? '?id=' . $id : '');
 $errors = [];
 if ($nama === '' || mb_strlen($nama) > 150) { $errors[] = 'Nama menu wajib diisi (maks. 150 karakter).'; }
 if ($kategori === '' || mb_strlen($kategori) > 100) { $errors[] = 'Kategori wajib diisi (maks. 100 karakter).'; }
-if (!ctype_digit((string) $harga) || (int) $harga > 100000000) { $errors[] = 'Harga harus berupa angka bulat ≥ 0.'; }
+if (!ctype_digit((string) $harga) || (int) $harga < 1 || (int) $harga > 100000000) { $errors[] = 'Harga harus berupa angka bulat lebih dari 0.'; }
 if (!ctype_digit((string) $stok) || (int) $stok > 100000) { $errors[] = 'Stok harus berupa angka bulat ≥ 0.'; }
 if ($errors) {
     flash_set('error', implode(' ', $errors));
@@ -51,16 +51,22 @@ if ($galatGambar) {
     redirect($balik);
 }
 
-if ($id) {
-    $st = $pdo->prepare('UPDATE menu SET nama_menu = ?, kategori = ?, harga = ?, stok = ? WHERE id_menu = ? AND id_pedagang = ?');
-    $st->execute([$nama, $kategori, $harga, $stok, $id, $lapak['id']]);
-    $menuId = $id;
-    flash_set('success', 'Menu diperbarui.');
-} else {
-    $st = $pdo->prepare('INSERT INTO menu (id_pedagang, nama_menu, kategori, harga, stok) VALUES (?, ?, ?, ?, ?) RETURNING id_menu');
-    $st->execute([$lapak['id'], $nama, $kategori, $harga, $stok]);
-    $menuId = (int) $st->fetchColumn();
-    flash_set('success', 'Menu ditambahkan.');
+try {
+    if ($id) {
+        $st = $pdo->prepare('UPDATE menu SET nama_menu = ?, kategori = ?, harga = ?, stok = ? WHERE id_menu = ? AND id_pedagang = ?');
+        $st->execute([$nama, $kategori, $harga, $stok, $id, $lapak['id']]);
+        $menuId = $id;
+        flash_set('success', 'Menu diperbarui.');
+    } else {
+        $st = $pdo->prepare('INSERT INTO menu (id_pedagang, nama_menu, kategori, harga, stok) VALUES (?, ?, ?, ?, ?) RETURNING id_menu');
+        $st->execute([$lapak['id'], $nama, $kategori, $harga, $stok]);
+        $menuId = (int) $st->fetchColumn();
+        flash_set('success', 'Menu ditambahkan.');
+    }
+} catch (Throwable $e) {
+    error_log('produk simpan: ' . $e->getMessage());
+    flash_set('error', 'Data menu tidak valid atau ditolak oleh aturan database.');
+    redirect($balik);
 }
 
 if ($gambar) {
