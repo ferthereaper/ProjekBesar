@@ -4,8 +4,6 @@ $page_title = 'Pendapatan';
 $tab_aktif = 'pendapatan';
 require __DIR__ . '/../../includes/init_penjual.php';
 
-// Hanya pesanan berstatus 'selesai', dihitung berdasarkan waktu selesai (WIB)
-$tz = "AT TIME ZONE 'Asia/Jakarta'";
 $st = $pdo->prepare(
     "SELECT
         COALESCE(SUM(total_omzet) FILTER (WHERE tanggal_wib = (NOW() AT TIME ZONE 'Asia/Jakarta')::date), 0) AS hari,
