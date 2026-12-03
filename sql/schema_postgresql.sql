@@ -12,12 +12,6 @@ DO $$ BEGIN
     IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'peran_pengguna') THEN
         CREATE TYPE public.peran_pengguna AS ENUM ('pelanggan', 'pedagang', 'admin');
     END IF;
-    IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'status_meja') THEN
-        CREATE TYPE public.status_meja AS ENUM ('tersedia', 'terisi', 'dipesan');
-    END IF;
-    IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'ukuran_tenant') THEN
-        CREATE TYPE public.ukuran_tenant AS ENUM ('kecil', 'sedang', 'besar');
-    END IF;
     IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'status_toko') THEN
         CREATE TYPE public.status_toko AS ENUM ('buka', 'tutup');
     END IF;
@@ -43,19 +37,11 @@ CREATE TABLE IF NOT EXISTS public.pengguna (
     dibuat_pada    timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE TABLE IF NOT EXISTS public.meja (
-    id_meja   integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    no_meja   varchar(20) NOT NULL UNIQUE,
-    kapasitas integer NOT NULL CHECK (kapasitas > 0),
-    status    public.status_meja NOT NULL DEFAULT 'tersedia'
-);
-
 CREATE TABLE IF NOT EXISTS public.pedagang (
     id_pedagang    integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     id_pengguna    integer NOT NULL UNIQUE REFERENCES public.pengguna(id_pengguna),
     nama_tenant    varchar(150) NOT NULL,
     kategori_lapak varchar(100) NOT NULL,
-    ukuran_tenant  public.ukuran_tenant NOT NULL DEFAULT 'sedang',
     nomor_telepon  varchar(30),
     status_toko    public.status_toko NOT NULL DEFAULT 'buka',
     logo           bytea,
@@ -79,7 +65,6 @@ CREATE TABLE IF NOT EXISTS public.pesanan (
     kode_pesanan   varchar(50) NOT NULL UNIQUE,
     id_pengguna    integer REFERENCES public.pengguna(id_pengguna),
     nama_pemesan   varchar(100),
-    id_meja        integer REFERENCES public.meja(id_meja),
     id_pedagang    integer NOT NULL REFERENCES public.pedagang(id_pedagang),
     tgl_pesanan    timestamptz NOT NULL DEFAULT now(),
     total_harga    numeric NOT NULL DEFAULT 0,
@@ -133,6 +118,11 @@ ALTER TABLE public.menu     ADD COLUMN IF NOT EXISTS gambar_mime varchar(50);
 DROP TABLE IF EXISTS public.sewa_lapak;
 DROP TYPE  IF EXISTS public.status_sewa;
 
+-- (c) Buang tabel meja (tidak dipakai lagi). PERHATIAN: data meja dan isi kolom pesanan.id_meja akan hilang.
+ALTER TABLE public.pesanan DROP COLUMN IF EXISTS id_meja;
+DROP TABLE IF EXISTS public.meja;
+DROP TYPE  IF EXISTS public.status_meja;
+
 -- ---------- 4. Index pendukung ----------
 CREATE INDEX IF NOT EXISTS idx_pesanan_pedagang_status ON public.pesanan (id_pedagang, status_pesanan);
 CREATE INDEX IF NOT EXISTS idx_menu_pedagang           ON public.menu (id_pedagang);
@@ -150,7 +140,7 @@ ON CONFLICT (nama_pengguna) DO UPDATE
         peran      = 'admin';
 
 -- ---------- 6. Pemeriksaan (opsional) ----------
--- Harus tampil 8 tabel dan TIDAK ada sewa_lapak:
+-- Harus tampil 7 tabel dan TIDAK ada sewa_lapak maupun meja:
 SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' ORDER BY table_name;
 -- Hash admin harus diawali $2a$:
 SELECT nama_pengguna, peran, left(kata_sandi, 4) AS awal_hash FROM public.pengguna WHERE peran = 'admin';

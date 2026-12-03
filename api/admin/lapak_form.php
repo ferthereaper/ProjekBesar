@@ -5,7 +5,7 @@ $tab_aktif = 'tambah';
 require __DIR__ . '/../../includes/init_admin.php';
 
 $lapak = [
-    'id' => '', 'nama_lapak' => '', 'kategori' => '', 'ukuran' => '', 'no_telepon' => '',
+    'id' => '', 'nama_lapak' => '', 'kategori' => '', 'no_telepon' => '',
     'username' => '', 'email' => '',
 ];
 $edit = false;
@@ -23,6 +23,8 @@ unset($_SESSION['old_lapak']);
 if (is_array($old)) {
     $lapak = array_merge($lapak, $old);
 }
+
+$daftar_kategori = ['Makanan', 'Minuman', 'Camilan'];
 ?>
 <section class="page-heading">
     <div>
@@ -49,15 +51,12 @@ if (is_array($old)) {
 
             <div class="form-group">
                 <label for="kategori">Kategori Lapak</label>
-                <input type="text" id="kategori" name="kategori" value="<?= e($lapak['kategori']) ?>" required maxlength="100" placeholder="mis. Makanan berat, Minuman, Camilan">
-            </div>
-
-            <div class="form-group">
-                <label for="ukuran">Ukuran Tenant</label>
-                <select id="ukuran" name="ukuran" required>
-                    <option value="">Pilih ukuran</option>
-                    <?php foreach (['besar' => 'Besar', 'sedang' => 'Sedang', 'kecil' => 'Kecil'] as $v => $t): ?>
-                        <option value="<?= $v ?>" <?= $lapak['ukuran'] === $v ? 'selected' : '' ?>><?= $t ?></option>
+                <select id="kategori" name="kategori" required>
+                    <option value="">Pilih kategori</option>
+                    <?php foreach ($daftar_kategori as $kat): ?>
+                        <option value="<?= e($kat) ?>" <?= strcasecmp($lapak['kategori'] ?? '', $kat) === 0 ? 'selected' : '' ?>>
+                            <?= e($kat) ?>
+                        </option>
                     <?php endforeach; ?>
                 </select>
             </div>

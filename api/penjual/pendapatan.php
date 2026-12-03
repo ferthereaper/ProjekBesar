@@ -4,16 +4,15 @@ $page_title = 'Pendapatan';
 $tab_aktif = 'pendapatan';
 require __DIR__ . '/../../includes/init_penjual.php';
 
-// Hanya pesanan berstatus 'selesai', dihitung berdasarkan waktu selesai (WIB)
-$tz = "AT TIME ZONE 'Asia/Jakarta'";
 $st = $pdo->prepare(
     "SELECT
-        COALESCE(SUM(total_harga) FILTER (WHERE (COALESCE(tgl_selesai, tgl_pesanan) $tz)::date = (NOW() $tz)::date), 0) AS hari,
-        COALESCE(SUM(total_harga) FILTER (WHERE date_trunc('week',  COALESCE(tgl_selesai, tgl_pesanan) $tz) = date_trunc('week',  NOW() $tz)), 0) AS minggu,
-        COALESCE(SUM(total_harga) FILTER (WHERE date_trunc('month', COALESCE(tgl_selesai, tgl_pesanan) $tz) = date_trunc('month', NOW() $tz)), 0) AS bulan,
-        COALESCE(SUM(total_harga) FILTER (WHERE date_trunc('year',  COALESCE(tgl_selesai, tgl_pesanan) $tz) = date_trunc('year',  NOW() $tz)), 0) AS tahun,
-        COUNT(*) FILTER (WHERE (COALESCE(tgl_selesai, tgl_pesanan) $tz)::date = (NOW() $tz)::date) AS jumlah_hari
-     FROM pesanan WHERE id_pedagang = ? AND status_pesanan = 'selesai'"
+        COALESCE(SUM(total_omzet) FILTER (WHERE tanggal_wib = (NOW() AT TIME ZONE 'Asia/Jakarta')::date), 0) AS hari,
+        COALESCE(SUM(total_omzet) FILTER (WHERE date_trunc('week', tanggal_wib::timestamp) = date_trunc('week', (NOW() AT TIME ZONE 'Asia/Jakarta')::timestamp)), 0) AS minggu,
+        COALESCE(SUM(total_omzet) FILTER (WHERE date_trunc('month', tanggal_wib::timestamp) = date_trunc('month', (NOW() AT TIME ZONE 'Asia/Jakarta')::timestamp)), 0) AS bulan,
+        COALESCE(SUM(total_omzet) FILTER (WHERE date_trunc('year', tanggal_wib::timestamp) = date_trunc('year', (NOW() AT TIME ZONE 'Asia/Jakarta')::timestamp)), 0) AS tahun,
+        COALESCE(SUM(jumlah_pesanan_selesai) FILTER (WHERE tanggal_wib = (NOW() AT TIME ZONE 'Asia/Jakarta')::date), 0) AS jumlah_hari
+     FROM public.mv_pendapatan_harian_lapak
+     WHERE id_pedagang = ?"
 );
 $st->execute([$lapak['id']]);
 $r = $st->fetch();

@@ -42,26 +42,26 @@ if ($cmd === 'demo') {
     buat_pengguna($pdo, 'pembeli1', 'pembeli1@demo.local', 'pembeli123', 'pembeli');
 
     $data = [
-        ['Sate Pak Slamet', 'Makanan berat', 'sedang', 'sate_slamet', 500000, [
+        ['Sate Pak Slamet', 'Makanan berat', 'sate_slamet', 500000, [
             ['Sate Ayam 10 tusuk', 'Makanan', 25000, 30],
             ['Sate Kambing 10 tusuk', 'Makanan', 38000, 20],
             ['Lontong', 'Makanan', 4000, 50],
         ]],
-        ['Bakso Cak Man', 'Makanan berat', 'besar', 'bakso_cakman', 750000, [
+        ['Bakso Cak Man', 'Makanan berat', 'bakso_cakman', 750000, [
             ['Bakso Urat', 'Makanan', 18000, 40],
             ['Bakso Campur', 'Makanan', 22000, 35],
         ]],
-        ['Es Campur Bu Ani', 'Minuman', 'kecil', 'es_buani', 300000, [
+        ['Es Campur Bu Ani', 'Minuman', 'es_buani', 300000, [
             ['Es Campur', 'Minuman', 12000, 40],
             ['Es Teh Manis', 'Minuman', 5000, 100],
             ['Es Jeruk', 'Minuman', 7000, 60],
         ]],
-        ['Pisang Goreng Mbak Tika', 'Camilan', 'kecil', 'pisgor_tika', 300000, [
+        ['Pisang Goreng Mbak Tika', 'Camilan', 'pisgor_tika', 300000, [
             ['Pisang Goreng (5 pcs)', 'Camilan', 10000, 40],
             ['Pisang Coklat Keju', 'Camilan', 15000, 25],
         ]],
     ];
-    foreach ($data as [$nama, $kat, $ukuran, $user, $biaya, $menu]) {
+    foreach ($data as [$nama, $kat, $user, $biaya, $menu]) {
         $cek = $pdo->prepare('SELECT 1 FROM pedagang WHERE nama_tenant = ?');
         $cek->execute([$nama]);
         if ($cek->fetchColumn()) {
@@ -69,9 +69,9 @@ if ($cmd === 'demo') {
         }
         $owner = buat_pengguna($pdo, $user, $user . '@demo.local', 'penjual123', 'penjual');
         $st = $pdo->prepare(
-            'INSERT INTO pedagang (id_pengguna, nama_tenant, kategori_lapak, ukuran_tenant, nomor_telepon) VALUES (?, ?, ?, ?, ?) RETURNING id_pedagang'
+            'INSERT INTO pedagang (id_pengguna, nama_tenant, kategori_lapak, nomor_telepon) VALUES (?, ?, ?, ?) RETURNING id_pedagang'
         );
-        $st->execute([$owner, $nama, $kat, $ukuran, '0812-3456-7890']);
+        $st->execute([$owner, $nama, $kat, '0812-3456-7890']);
         $pid = (int) $st->fetchColumn();
 
         $ins = $pdo->prepare('INSERT INTO menu (id_pedagang, nama_menu, kategori, harga, stok) VALUES (?, ?, ?, ?, ?)');

@@ -23,7 +23,7 @@ try {
     }
 
     if ($aksi === 'selesai') {
-        $pdo->prepare("UPDATE pesanan SET status_pesanan = 'selesai', tgl_selesai = NOW() WHERE id_pesanan = ?")->execute([$id]);
+        $pdo->prepare('CALL public.sp_selesaikan_pesanan(?)')->execute([$id]);
         flash_set('success', 'Pesanan ditandai selesai.');
     } else {
         batalkan_pesanan_tx($pdo, $id);
