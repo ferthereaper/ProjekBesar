@@ -64,7 +64,8 @@ function flash_set(string $type, string $pesan): void
     $_SESSION['flash'] = ['type' => $type, 'pesan' => $pesan];
 }
 
-function flash_ambil(): ?array
+function flash_ambil(): ?
+
 {
     $f = $_SESSION['flash'] ?? null;
     unset($_SESSION['flash']);

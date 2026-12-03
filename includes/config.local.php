@@ -1,6 +1,6 @@
 <?php
 // Salin menjadi includes/config.local.php lalu isi (file itu sudah ada di .gitignore).
-return [
+    return [
     'DB_HOST'    => 'aws-0-ap-southeast-2.pooler.supabase.com',
     'DB_PORT'    => '5432',
     'DB_NAME'    => 'postgres',
@@ -12,8 +12,8 @@ return [
 // return [
 //     'DB_HOST'    => 'localhost',
 //     'DB_PORT'    => '5432',
-//     'DB_NAME'    => 'b_order',
+//     'DB_NAME'    => 'b_order_latihan',
 //     'DB_USER'    => 'postgres',
-//     'DB_PASS'    => '12345',
+//     'DB_PASS'    => '.',
 //     'DB_SSLMODE' => 'disable',
 // ];
