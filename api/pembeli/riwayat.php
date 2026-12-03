@@ -10,9 +10,19 @@ if (!sudah_login()) {
 bersihkan_kedaluwarsa($pdo);
 
 $st = $pdo->prepare(
-    'SELECT p.id, p.kode, p.created_at, p.total_harga, p.status, p.metode, l.nama_lapak
-     FROM ' . SQL_PESANAN . ' p JOIN ' . SQL_LAPAK . ' l ON l.id = p.lapak_id
-     WHERE p.user_id = ? ORDER BY p.created_at DESC LIMIT 100'
+    'SELECT
+        id_pesanan AS id,
+        kode_pesanan AS kode,
+        MAX(tgl_pesanan) AS created_at,
+        MAX(total_harga) AS total_harga,
+        MAX(status_pesanan) AS status,
+        MAX(metode_pembayaran) AS metode,
+        MAX(nama_tenant) AS nama_lapak
+     FROM public.v_detail_pesanan
+     WHERE id_pengguna = ?
+     GROUP BY id_pesanan, kode_pesanan
+     ORDER BY MAX(tgl_pesanan) DESC, id_pesanan DESC
+     LIMIT 100'
 );
 $st->execute([(int) $_SESSION['user_id']]);
 $daftar = $st->fetchAll();
