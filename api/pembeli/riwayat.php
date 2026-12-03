@@ -2,12 +2,18 @@
 require_once __DIR__ . '/../../includes/functions.php';
 wajib_pembeli_atau_guest();
 
-// Riwayat terikat ke akun, jadi tamu diminta login dulu
-if (!sudah_login()) {
-    flash_set('error', 'Silakan login sebagai pembeli untuk melihat riwayat pesanan.');
-    redirect('auth/login.php');
-}
 bersihkan_kedaluwarsa($pdo);
+
+if (sudah_login()) {
+    $where  = 'id_pengguna = ?';
+    $params = [(int) $_SESSION['user_id']];
+} else {
+    // Tamu: hanya pesanan yang dibuat di browser ini (kodenya disimpan di session)
+    $params = array_values($_SESSION['pesanan_saya'] ?? []);
+    $where  = $params
+        ? 'kode_pesanan IN (' . implode(',', array_fill(0, count($params), '?')) . ')'
+        : 'FALSE';
+}
 
 $st = $pdo->prepare(
     'SELECT
@@ -19,12 +25,12 @@ $st = $pdo->prepare(
         MAX(metode_pembayaran) AS metode,
         MAX(nama_tenant) AS nama_lapak
      FROM public.v_detail_pesanan
-     WHERE id_pengguna = ?
+     WHERE ' . $where . '
      GROUP BY id_pesanan, kode_pesanan
      ORDER BY MAX(tgl_pesanan) DESC, id_pesanan DESC
      LIMIT 100'
 );
-$st->execute([(int) $_SESSION['user_id']]);
+$st->execute($params);
 $daftar = $st->fetchAll();
 
 $page_title = 'Riwayat Pesanan';
