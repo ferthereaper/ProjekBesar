@@ -65,6 +65,7 @@ function flash_set(string $type, string $pesan): void
 }
 
 function flash_ambil(): ?array
+
 {
     $f = $_SESSION['flash'] ?? null;
     unset($_SESSION['flash']);
