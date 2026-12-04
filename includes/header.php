@@ -51,10 +51,9 @@ $brandHref  = ($mode === 'app') ? $berandaUrl : $navBeranda;
   <!-- NAVBAR SERAGAM UNTUK SEMUA HALAMAN (welcome, auth, app) -->
   <header class="navbar">
     <div class="navbar-inner">
-      <!-- Brand Logo & Teks Responsif (Desktop: Logo Bulat + Sejajar | Mobile: Kotak Emas B + Tumpuk) -->
+      <!-- Brand Logo Bulat + Teks (Selalu tampil di desktop & mobile) -->
       <a href="<?= e($brandHref) ?>" class="brand" aria-label="<?= e(APP_NAME) ?>">
-        <img src="<?= e(url('images/logo_bsf.jpeg')) ?>" alt="Logo <?= e(APP_NAME) ?>" class="brand-logo brand-desktop-only">
-        <span class="brand-mobile-badge brand-mobile-only" aria-hidden="true">B</span>
+        <img src="<?= e(url('images/logo_bsf.jpeg')) ?>" alt="Logo <?= e(APP_NAME) ?>" class="brand-logo">
         <span class="brand-wordmark">
           <span class="brand-main"><?= e($namaDepan) ?></span>
           <span class="brand-sub"><?= e($namaBelakang) ?></span>

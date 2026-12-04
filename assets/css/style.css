@@ -1867,18 +1867,6 @@ object-fit: cover;
 flex-shrink: 0;
 }
 
-.brand-mobile-badge {
-display: none;
-place-items: center;
-width: 36px;
-height: 36px;
-border-radius: 10px;
-background: var(--gold);
-color: var(--dark);
-font: 800 1.05rem var(--font-head);
-flex-shrink: 0;
-}
-
 .brand-wordmark {
 display: inline-flex;
 align-items: baseline;
@@ -2066,12 +2054,9 @@ flex-direction: row;
 padding: 0;
 }
 
-.brand-desktop-only {
-display: none !important;
-}
-
-.brand-mobile-only {
-display: grid !important;
+.navbar .brand-logo {
+width: 36px;
+height: 36px;
 }
 
 .brand-wordmark {
@@ -2093,4 +2078,130 @@ display: inline-flex;
 padding: 7px 14px;
 font-size: 0.8rem;
 }
+}
+
+/* ========================================
+21. FOOTER SENADA NAVBAR (#26211c)
+======================================== */
+.bsf-footer {
+  background: #26211c;
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+  color: var(--text);
+}
+
+.bsf-footer-inner {
+  width: 100%;
+  margin: 0 auto;
+  padding: 52px var(--gutter) 26px;
+}
+
+.bsf-footer-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 36px;
+  max-width: 1024px;
+  margin: 0 auto;
+  padding-bottom: 36px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+@media (min-width: 769px) {
+  .bsf-footer-grid {
+    padding-left: 40px;
+  }
+}
+
+.bsf-footer-col h3 {
+  font-family: var(--font-head);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--cream);
+  margin-bottom: 14px;
+}
+
+.bsf-footer-col p {
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.bsf-footer-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 8px;
+  color: var(--gold);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.bsf-footer-link:hover {
+  color: var(--gold-light);
+}
+
+.bsf-footer-hours {
+  color: var(--gold) !important;
+  font-weight: 700;
+  font-size: 14.5px !important;
+}
+
+.bsf-footer-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.bsf-footer-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ok);
+  box-shadow: 0 0 0 3px rgba(101, 199, 122, 0.16);
+  flex-shrink: 0;
+}
+
+.bsf-footer-contact {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.bsf-footer-contact svg {
+  width: 15px;
+  height: 15px;
+  color: var(--text);
+  flex-shrink: 0;
+}
+
+.bsf-footer-bottom {
+  padding-top: 22px;
+  font-size: 13px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.bsf-footer-compact .bsf-footer-inner {
+  padding-top: 20px;
+  padding-bottom: 20px;
+}
+
+.bsf-footer-compact .bsf-footer-bottom {
+  padding-top: 0;
+  text-align: center;
+}
+
+@media (max-width: 768px) {
+  .bsf-footer-grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
 }
