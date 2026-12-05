@@ -1,6 +1,6 @@
 <?php
 /**
- * Menampilkan gambar dari database:  api/gambar.php?jenis=menu|lapak&id=123
+ * Menampilkan gambar dari database: api/gambar.php?jenis=menu|lapak&id=123
  * Publik (dilihat pembeli/tamu). Tidak memakai session agar ringan.
  */
 require_once __DIR__ . '/../includes/koneksi.php';
@@ -10,6 +10,15 @@ $peta = [
     'menu'  => ['menu', 'id_menu', 'gambar', 'gambar_mime'],
     'lapak' => ['pedagang', 'id_pedagang', 'logo', 'logo_mime'],
 ];
+
+// Daftar putih MIME gambar raster yang aman (menolak image/svg+xml, text/html, dll.)
+$mimeAman = [
+    'image/jpeg',
+    'image/png',
+    'image/webp',
+    'image/gif',
+];
+
 $jenis = (string) ($_GET['jenis'] ?? '');
 $id = (int) ($_GET['id'] ?? 0);
 if (!isset($peta[$jenis]) || $id <= 0) {
@@ -26,6 +35,13 @@ if (!$meta) {
     exit;
 }
 
+// Validasi MIME yang tersimpan di database
+$mime = strtolower(trim((string) ($meta['mime'] ?? '')));
+if (!in_array($mime, $mimeAman, true)) {
+    http_response_code(415);
+    exit;
+}
+
 $etag = '"' . $meta['etag'] . '"';
 header('ETag: ' . $etag);
 header('Cache-Control: public, no-cache'); // browser cek ETag dulu; 304 jika gambar belum berubah
@@ -37,10 +53,28 @@ if (($_SERVER['HTTP_IF_NONE_MATCH'] ?? '') === $etag) {
 $st = $pdo->prepare("SELECT $kolom FROM $tabel WHERE $pk = ?");
 $st->execute([$id]);
 $biner = $st->fetchColumn();
+if ($biner === false) {
+    http_response_code(404);
+    exit;
+}
 if (is_resource($biner)) {
     $biner = stream_get_contents($biner);
 }
-header('Content-Type: ' . $meta['mime']);
+$biner = (string) $biner;
+
+// Verifikasi ulang MIME asli langsung dari isi biner (mencegah MIME spoofing)
+if (class_exists('finfo')) {
+    $finfo = new finfo(FILEINFO_MIME_TYPE);
+    $mimeAsli = strtolower((string) $finfo->buffer($biner));
+    if (!in_array($mimeAsli, $mimeAman, true)) {
+        http_response_code(415);
+        exit;
+    }
+    $mime = $mimeAsli;
+}
+
+header('Content-Type: ' . $mime);
 header('X-Content-Type-Options: nosniff');
-header('Content-Length: ' . strlen((string) $biner));
+header("Content-Security-Policy: default-src 'none'; sandbox");
+header('Content-Length: ' . strlen($biner));
 echo $biner;
