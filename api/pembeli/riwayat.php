@@ -4,16 +4,14 @@ wajib_pembeli_atau_guest();
 
 bersihkan_kedaluwarsa($pdo);
 
-if (sudah_login()) {
-    $where  = 'id_pengguna = ?';
-    $params = [(int) $_SESSION['user_id']];
-} else {
-    // Tamu: hanya pesanan yang dibuat di browser ini (kodenya disimpan di session)
-    $params = array_values($_SESSION['pesanan_saya'] ?? []);
-    $where  = $params
-        ? 'kode_pesanan IN (' . implode(',', array_fill(0, count($params), '?')) . ')'
-        : 'FALSE';
+// Riwayat khusus akun pembeli yang login; tamu diarahkan ke halaman login
+if (!sudah_login()) {
+    flash_set('error', 'Login dulu untuk melihat riwayat pesanan.');
+    redirect('auth/login.php');
 }
+
+$where  = 'id_pengguna = ?';
+$params = [(int) $_SESSION['user_id']];
 
 $st = $pdo->prepare(
     'SELECT
