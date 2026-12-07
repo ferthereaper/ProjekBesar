@@ -12,7 +12,7 @@ include __DIR__ . '/../includes/header.php';
 ?>
 <section class="hero hero-food">
     <div class="hero-content">
-        <p class="hero-badge"><span class="hero-dot" aria-hidden="true"></span>Jl. Besar Ijen No.25A, Klojen, Malang &bull; Buka 10.00 &ndash; 22.00 WIB</p>
+        <p class="hero-badge"><span class="hero-dot" aria-hidden="true"></span>Jl. Besar Ijen No.25A, Klojen, Malang &bull; Buka 18.00 &ndash; 22.00 WIB</p>
 
         <h1>
             Pesan Makanan Brawijaya Street Food dari HP:
@@ -50,8 +50,8 @@ include __DIR__ . '/../includes/header.php';
         </div>
         <div class="cara-step">
             <span class="cara-num" aria-hidden="true">03</span>
-            <h3>Ambil atau antar ke meja</h3>
-            <p>Pantau status pesananmu. Ambil sendiri di lapak atau minta diantar langsung ke meja oleh petugas.</p>
+            <h3>Ambil langsung di lapak</h3>
+            <p>Pantau status pesananmu dari HP. Tunjukkan nomor pesanan dan ambil langsung di lapak saat sudah siap.</p>
         </div>
     </div>
 </section>
@@ -92,7 +92,7 @@ include __DIR__ . '/../includes/header.php';
                 </span>
                 <div>
                     <strong>Jam Operasional</strong>
-                    <p>Setiap hari &bull; 10.00 &ndash; 22.00 WIB</p>
+                    <p>Setiap hari &bull; 18.00 &ndash; 22.00 WIB</p>
                 </div>
             </div>
 
