@@ -27,7 +27,9 @@ if ($mode === 'app' && empty($tabs) && in_array($role, ['guest', 'pembeli'], tru
         $tabs[] = ['key' => 'menu', 'label' => 'Menu', 'href' => 'api/pembeli/menu.php?lapak=' . (int) $lapak_header['id']];
     }
     $tabs[] = ['key' => 'keranjang', 'label' => 'Keranjang', 'href' => 'api/pembeli/checkout.php', 'count' => cart_jumlah('cart')];
-    $tabs[] = ['key' => 'riwayat', 'label' => 'Riwayat', 'href' => 'api/pembeli/riwayat.php'];
+    if ($login) { // Riwayat hanya untuk pembeli yang login (tamu tidak punya riwayat)
+        $tabs[] = ['key' => 'riwayat', 'label' => 'Riwayat', 'href' => 'api/pembeli/riwayat.php'];
+    }
 }
 
 $berandaUrl = url($login ? beranda_peran((string) $_SESSION['role']) : 'api/pembeli/lapak.php');
