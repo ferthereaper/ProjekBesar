@@ -26,7 +26,11 @@ try {
         $pdo->prepare('CALL public.sp_selesaikan_pesanan(?)')->execute([$id]);
         flash_set('success', 'Pesanan ditandai selesai.');
     } else {
-        batalkan_pesanan_tx($pdo, $id);
+        if (!batalkan_pesanan_tx($pdo, $id)) {
+            $pdo->rollBack();
+            flash_set('error', 'Pesanan sudah dibatalkan sebelumnya.');
+            redirect('api/penjual/pesanan.php');
+        }
         flash_set('success', 'Pesanan dibatalkan dan stok dikembalikan.');
     }
     $pdo->commit();

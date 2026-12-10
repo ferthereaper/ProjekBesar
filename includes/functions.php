@@ -17,8 +17,8 @@ if (!function_exists('mb_strtoupper')) {
 }
 
 /* ============================================================
- * Umum
- * ============================================================ */
+- Umum
+- ============================================================ */
 
 function e($v): string
 {
@@ -56,8 +56,8 @@ function waktu_wib(?string $ts, string $format = 'd M Y H:i'): string
 }
 
 /* ============================================================
- * Flash message
- * ============================================================ */
+- Flash message
+- ============================================================ */
 
 function flash_set(string $type, string $pesan): void
 {
@@ -65,7 +65,6 @@ function flash_set(string $type, string $pesan): void
 }
 
 function flash_ambil(): ?array
-
 {
     $f = $_SESSION['flash'] ?? null;
     unset($_SESSION['flash']);
@@ -73,8 +72,8 @@ function flash_ambil(): ?array
 }
 
 /* ============================================================
- * CSRF
- * ============================================================ */
+- CSRF
+- ============================================================ */
 
 function csrf_token(): string
 {
@@ -118,8 +117,8 @@ function kembali_aman(string $default): string
 }
 
 /* ============================================================
- * Autentikasi & peran
- * ============================================================ */
+- Autentikasi & peran
+- ============================================================ */
 
 function sudah_login(): bool
 {
@@ -160,8 +159,8 @@ function wajib_pembeli_atau_guest(): void
 }
 
 /* ============================================================
- * Lapak
- * ============================================================ */
+- Lapak
+- ============================================================ */
 
 /** Kondisi SQL (alias dari SQL_LAPAK): lapak tampil bagi pembeli jika tokonya sedang buka. */
 function sql_lapak_aktif(string $alias = 'l'): string
@@ -181,10 +180,10 @@ function lapak_saya(PDO $pdo): ?array
 }
 
 /* ============================================================
- * Keranjang (disimpan di session)
- * ns = 'cart'       -> pembeli / guest
- * ns = 'kasir_cart' -> penjual (pesanan di kasir)
- * ============================================================ */
+- Keranjang (disimpan di session)
+- ns = 'cart'       -> pembeli / guest
+- ns = 'kasir_cart' -> penjual (pesanan di kasir)
+- ============================================================ */
 
 function cart_ns(): string
 {
@@ -227,8 +226,8 @@ function form_keranjang(string $aksi, int $produkId, string $teks, string $kemba
 }
 
 /* ============================================================
- * Pesanan
- * ============================================================ */
+- Pesanan
+- ============================================================ */
 
 function label_status(string $status): string
 {
@@ -242,17 +241,31 @@ function label_status(string $status): string
 }
 
 /** Kembalikan stok & tandai pesanan dibatalkan. Panggil DI DALAM transaksi. */
-function batalkan_pesanan_tx(PDO $pdo, int $pesananId): void
+function batalkan_pesanan_tx(PDO $pdo, int $pesananId): bool
 {
+    // Ubah status lebih dulu secara atomik agar tidak bisa dibatalkan dua kali (cegah stok ganda)
+    $st = $pdo->prepare(
+        "UPDATE pesanan
+         SET status_pesanan = 'dibatalkan'
+         WHERE id_pesanan = ? AND status_pesanan IN ('menunggu', 'diproses')"
+    );
+    $st->execute([$pesananId]);
+
+    if ($st->rowCount() === 0) {
+        return false; // Pesanan sudah dibatalkan atau sudah selesai
+    }
+
     $pdo->prepare(
         'UPDATE menu m SET stok = m.stok + i.jumlah
          FROM item_pesanan i
          WHERE i.id_pesanan = ? AND i.id_menu = m.id_menu'
     )->execute([$pesananId]);
-    $pdo->prepare("UPDATE pesanan SET status_pesanan = 'dibatalkan' WHERE id_pesanan = ?")->execute([$pesananId]);
+
     // Pembayaran yang belum dibayar ikut kedaluwarsa (yang sudah lunas dibiarkan untuk dicatat/refund manual)
     $pdo->prepare("UPDATE pembayaran SET status_pembayaran = 'kedaluwarsa' WHERE id_pesanan = ? AND status_pembayaran = 'pending'")
         ->execute([$pesananId]);
+
+    return true;
 }
 
 /** Batalkan pesanan QRIS yang lewat batas waktu bayar dan kembalikan stoknya. */
@@ -297,16 +310,31 @@ function ambil_items_pesanan(PDO $pdo, array $ids): array
 }
 
 /**
- * Buat pesanan + pembayaran + kurangi stok secara atomik.
- * $items = [id_menu => qty]. Melempar RuntimeException berisi pesan untuk pengguna.
+- Buat pesanan + pembayaran + kurangi stok secara atomik.
+- $items = [id_menu => qty]. Melempar RuntimeException berisi pesan untuk pengguna.
  *
- * @return array{id:int,kode:string,total:float}
+- @return array{id:int,kode:string,total:float}
  */
 function buat_pesanan(PDO $pdo, int $lapakId, array $items, string $metode, ?int $userId, string $namaPemesan, bool $wajibBuka, array $catatan = []): array
 {
     if (!$items) {
         throw new RuntimeException('Keranjang masih kosong.');
     }
+    if (!in_array($metode, ['qris', 'tunai'], true)) {
+        throw new RuntimeException('Metode pembayaran tidak valid.');
+    }
+
+    // Validasi defensif: pastikan semua ID & qty adalah bilangan bulat positif
+    $itemsBersih = [];
+    foreach ($items as $pid => $qty) {
+        $pid = (int) $pid;
+        $qty = (int) $qty;
+        if ($pid <= 0 || $qty <= 0) {
+            throw new RuntimeException('Jumlah pesanan tidak valid.');
+        }
+        $itemsBersih[$pid] = $qty;
+    }
+    $items = $itemsBersih;
     ksort($items); // urutan kunci konsisten -> hindari deadlock
 
     $pdo->beginTransaction();
@@ -321,7 +349,7 @@ function buat_pesanan(PDO $pdo, int $lapakId, array $items, string $metode, ?int
             throw new RuntimeException('Lapak sedang tidak menerima pesanan.');
         }
 
-        $in = implode(',', array_map('intval', array_keys($items)));
+        $in = implode(',', array_keys($items));
         $st = $pdo->prepare(
             "SELECT id_menu AS id, nama_menu AS nama_produk, harga, stok FROM menu
              WHERE id_pedagang = ? AND id_menu IN ($in) ORDER BY id_menu FOR UPDATE"
@@ -337,7 +365,7 @@ function buat_pesanan(PDO $pdo, int $lapakId, array $items, string $metode, ?int
             if (!isset($produk[$pid])) {
                 throw new RuntimeException('Ada menu di keranjang yang sudah tidak tersedia.');
             }
-            if ($produk[$pid]['stok'] < $qty) {
+            if ((int) $produk[$pid]['stok'] < $qty) {
                 throw new RuntimeException('Stok "' . $produk[$pid]['nama_produk'] . '" tinggal ' . $produk[$pid]['stok'] . '.');
             }
             $total += (float) $produk[$pid]['harga'] * $qty;
@@ -369,10 +397,22 @@ function buat_pesanan(PDO $pdo, int $lapakId, array $items, string $metode, ?int
             'INSERT INTO item_pesanan (id_pesanan, id_menu, id_pedagang, nama_menu, jumlah, harga_satuan, subtotal_item, catatan)
              VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
         );
-        $updStok = $pdo->prepare('UPDATE menu SET stok = stok - ? WHERE id_menu = ?');
+        $updStok = $pdo->prepare('UPDATE menu SET stok = stok - ? WHERE id_menu = ? AND stok >= ?');
         foreach ($items as $pid => $qty) {
-            $insItem->execute([$pesananId, $pid, $lapakId, $produk[$pid]['nama_produk'], $qty, $produk[$pid]['harga'], (float) $produk[$pid]['harga'] * $qty, ($catatan[$pid] ?? '') !== '' ? $catatan[$pid] : null]);
-            $updStok->execute([$qty, $pid]);
+            $insItem->execute([
+                $pesananId,
+                $pid,
+                $lapakId,
+                $produk[$pid]['nama_produk'],
+                $qty,
+                $produk[$pid]['harga'],
+                (float) $produk[$pid]['harga'] * $qty,
+                ($catatan[$pid] ?? '') !== '' ? $catatan[$pid] : null,
+            ]);
+            $updStok->execute([$qty, $pid, $qty]);
+            if ($updStok->rowCount() === 0) {
+                throw new RuntimeException('Stok "' . $produk[$pid]['nama_produk'] . '" tidak mencukupi.');
+            }
         }
 
         $pdo->commit();
@@ -385,10 +425,9 @@ function buat_pesanan(PDO $pdo, int $lapakId, array $items, string $metode, ?int
     }
 }
 
-
 /* ============================================================
- * Gambar (disimpan di database sebagai bytea)
- * ============================================================ */
+- Gambar (disimpan di database sebagai bytea)
+- ============================================================ */
 const GAMBAR_MAKS_BYTE = 2097152; // batas unggahan: 2 MB
 const GAMBAR_MAKS_SISI = 800;     // sisi terpanjang setelah diperkecil (piksel)
 
@@ -420,9 +459,9 @@ function foto_menu(array $p): string
 }
 
 /**
- * Membaca & memvalidasi file unggahan <input type="file" name="$field">.
- * Return ['data' => biner, 'mime' => ...] | null (tidak ada file / tidak valid; lihat $galat).
- * Jika ekstensi GD aktif, gambar diperkecil dan dikonversi ke JPEG (hemat ruang database).
+- Membaca & memvalidasi file unggahan <input type="file" name="$field">.
+- Return ['data' => biner, 'mime' => ...] | null (tidak ada file / tidak valid; lihat $galat).
+- Jika ekstensi GD aktif, gambar diperkecil dan dikonversi ke JPEG (hemat ruang database).
  */
 function baca_upload_gambar(string $field, ?string &$galat = null): ?array
 {
