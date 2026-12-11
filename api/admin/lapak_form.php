@@ -37,7 +37,7 @@ $daftar_kategori = ['Makanan', 'Minuman', 'Camilan'];
 </section>
 
 <section class="panel">
-    <form method="post" action="<?= e(url('api/admin/lapak_proses.php')) ?>">
+    <form id="formLapak" method="post" action="<?= e(url('api/admin/lapak_proses.php')) ?>">
         <?= csrf_field() ?>
         <input type="hidden" name="aksi" value="simpan">
         <?php if ($edit): ?><input type="hidden" name="id" value="<?= (int) $lapak['id'] ?>"><?php endif; ?>
@@ -73,18 +73,34 @@ $daftar_kategori = ['Makanan', 'Minuman', 'Camilan'];
             <div class="form-group">
                 <label for="username">Username Penjual</label>
                 <input type="text" id="username" name="username" value="<?= e($lapak['username'] ?? '') ?>"
-                       <?= $edit ? 'readonly' : 'required' ?> maxlength="30" pattern="[A-Za-z0-9_.]{3,30}" autocomplete="off">
+                       <?= $edit ? 'readonly' : 'required' ?>
+                       minlength="4" maxlength="20"
+                       pattern="[a-zA-Z][a-zA-Z0-9_.]{3,19}"
+                       title="4–20 karakter, diawali huruf, hanya boleh berisi huruf, angka, titik (.), atau garis bawah (_)."
+                       autocomplete="off">
+                <span class="hint" id="hint-username">4–20 karakter, diawali huruf (huruf, angka, _ atau .).</span>
             </div>
 
             <div class="form-group">
                 <label for="email">Email Penjual</label>
-                <input type="email" id="email" name="email" value="<?= e($lapak['email'] ?? '') ?>" <?= $edit ? 'readonly' : 'required' ?> maxlength="255" autocomplete="off">
+                <input type="email" id="email" name="email" value="<?= e($lapak['email'] ?? '') ?>"
+                       <?= $edit ? 'readonly' : 'required' ?>
+                       maxlength="255"
+                       pattern="^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$"
+                       title="Masukkan alamat email yang valid (contoh: nama@domain.com)."
+                       autocomplete="off">
+                <span class="hint" id="hint-email">Gunakan email aktif dengan domain yang valid (mis. nama@gmail.com).</span>
             </div>
 
             <div class="form-group full">
                 <label for="password"><?= $edit ? 'Password Baru (kosongkan jika tidak diubah)' : 'Password Penjual' ?></label>
-                <input type="password" id="password" name="password" <?= $edit ? '' : 'required' ?> minlength="8" autocomplete="new-password">
-                <span class="hint">Minimal 8 karakter.</span>
+                <input type="password" id="password" name="password"
+                       <?= $edit ? '' : 'required' ?>
+                       minlength="8" maxlength="64"
+                       pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9\s])^\S{8,64}$"
+                       title="Minimal 8 karakter dengan kombinasi huruf besar, huruf kecil, angka, simbol, dan tanpa spasi."
+                       autocomplete="new-password">
+                <span class="hint" id="hint-password">Minimal 8 karakter, wajib kombinasi huruf besar, huruf kecil, angka, dan simbol (tanpa spasi).</span>
             </div>
         </div>
 
@@ -106,4 +122,79 @@ $daftar_kategori = ['Makanan', 'Minuman', 'Camilan'];
         </form>
     <?php endif; ?>
 </section>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const isEdit = <?= $edit ? 'true' : 'false' ?>;
+    const usernameEl = document.getElementById('username');
+    const emailEl = document.getElementById('email');
+    const passwordEl = document.getElementById('password');
+
+    // Daftar username terlarang agar tidak diisi sembarangan
+    const reservedUsernames = ['admin', 'administrator', 'root', 'superuser', 'kasir', 'system', 'guest', 'test'];
+
+    function validateUsername() {
+        if (isEdit) return true;
+        const val = usernameEl.value.trim();
+        let msg = '';
+
+        if (!/^[a-zA-Z][a-zA-Z0-9_.]{3,19}$/.test(val)) {
+            msg = 'Username harus 4–20 karakter, diawali huruf, dan hanya berisi huruf, angka, titik, atau garis bawah.';
+        } else if (/\.\.|__|\._|_\./.test(val) || /[._]$/.test(val)) {
+            msg = 'Titik atau garis bawah tidak boleh berurutan atau berada di akhir username.';
+        } else if (reservedUsernames.includes(val.toLowerCase())) {
+            msg = 'Username tersebut tidak diperbolehkan.';
+        }
+
+        usernameEl.setCustomValidity(msg);
+        return msg === '';
+    }
+
+    function validateEmail() {
+        if (isEdit) return true;
+        const val = emailEl.value.trim();
+        let msg = '';
+
+        if (!/^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$/.test(val)) {
+            msg = 'Format email tidak valid. Pastikan memakai domain lengkap (contoh: penjual@gmail.com).';
+        }
+
+        emailEl.setCustomValidity(msg);
+        return msg === '';
+    }
+
+    function validatePassword() {
+        const val = passwordEl.value;
+        // Pada mode edit, password boleh kosong jika tidak diubah
+        if (isEdit && val === '') {
+            passwordEl.setCustomValidity('');
+            return true;
+        }
+
+        let msg = '';
+        if (val.length < 8) {
+            msg = 'Password minimal 8 karakter.';
+        } else if (/\s/.test(val)) {
+            msg = 'Password tidak boleh mengandung spasi.';
+        } else if (!/[a-z]/.test(val) || !/[A-Z]/.test(val) || !/\d/.test(val) || !/[^A-Za-z0-9]/.test(val)) {
+            msg = 'Password wajib mengandung huruf besar, huruf kecil, angka, dan simbol.';
+        }
+
+        passwordEl.setCustomValidity(msg);
+        return msg === '';
+    }
+
+    if (usernameEl) usernameEl.addEventListener('input', validateUsername);
+    if (emailEl) emailEl.addEventListener('input', validateEmail);
+    if (passwordEl) passwordEl.addEventListener('input', validatePassword);
+
+    document.getElementById('formLapak').addEventListener('submit', (e) => {
+        const valid = validateUsername() & validateEmail() & validatePassword();
+        if (!valid) {
+            e.preventDefault();
+            e.target.reportValidity();
+        }
+    });
+});
+</script>
 <?php include __DIR__ . '/../../includes/footer.php'; ?>

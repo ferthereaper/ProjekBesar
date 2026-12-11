@@ -39,22 +39,61 @@ $in = [
     'kategori'      => trim((string) ($_POST['kategori'] ?? '')),
     'no_telepon'    => trim((string) ($_POST['no_telepon'] ?? '')),
     'username'      => trim((string) ($_POST['username'] ?? '')),
-    'email'         => trim((string) ($_POST['email'] ?? '')),
+    'email'         => strtolower(trim((string) ($_POST['email'] ?? ''))),
 ];
 $password = (string) ($_POST['password'] ?? '');
 $balik = 'api/admin/lapak_form.php' . ($id ? '?id=' . $id : '');
 
 $errors = [];
-if ($in['nama_lapak'] === '' || mb_strlen($in['nama_lapak']) > 150) { $errors[] = 'Nama lapak wajib diisi (maks. 150 karakter).'; }
-if ($in['kategori'] === '' || mb_strlen($in['kategori']) > 100) { $errors[] = 'Kategori wajib diisi (maks. 100 karakter).'; }
-if (!preg_match('/^[0-9+\- ]{6,20}$/', $in['no_telepon'])) { $errors[] = 'No telepon tidak valid.'; }
-if (!$id) {
-    if (!preg_match('/^[A-Za-z0-9_.]{3,30}$/', $in['username'])) { $errors[] = 'Username penjual 3–30 karakter (huruf, angka, titik, garis bawah).'; }
-    if (!filter_var($in['email'], FILTER_VALIDATE_EMAIL) || strlen($in['email']) > 255) { $errors[] = 'Email penjual tidak valid.'; }
-    if (strlen($password) < 8) { $errors[] = 'Password penjual minimal 8 karakter.'; }
-} elseif ($password !== '' && strlen($password) < 8) {
-    $errors[] = 'Password baru minimal 8 karakter.';
+$daftar_kategori = ['Makanan', 'Minuman', 'Camilan'];
+$reserved_usernames = ['admin', 'administrator', 'root', 'superuser', 'kasir', 'system', 'guest', 'test'];
+
+if ($in['nama_lapak'] === '' || mb_strlen($in['nama_lapak']) > 150) {
+    $errors[] = 'Nama lapak wajib diisi (maks. 150 karakter).';
 }
+if (!in_array($in['kategori'], $daftar_kategori, true)) {
+    $errors[] = 'Kategori lapak tidak valid.';
+}
+if (!preg_match('/^[0-9+\- ]{6,20}$/', $in['no_telepon'])) {
+    $errors[] = 'No telepon tidak valid (6–20 karakter angka).';
+}
+
+if (!$id) {
+    // 1. Validasi Username Penjual
+    if (!preg_match('/^[a-zA-Z][a-zA-Z0-9_.]{3,19}$/', $in['username'])
+        || preg_match('/\.\.|__|\._|_\.|[._]$/', $in['username'])
+        || in_array(strtolower($in['username']), $reserved_usernames, true)) {
+        $errors[] = 'Username penjual harus 4–20 karakter, diawali huruf, hanya boleh huruf/angka/titik/garis bawah, serta tidak boleh memakai nama terlarang atau simbol berurutan/di akhir.';
+    }
+
+    // 2. Validasi Email Penjual
+    if (!filter_var($in['email'], FILTER_VALIDATE_EMAIL)
+        || strlen($in['email']) > 255
+        || !preg_match('/^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$/', $in['email'])) {
+        $errors[] = 'Email penjual tidak valid (gunakan domain lengkap, mis. nama@gmail.com).';
+    }
+
+    // 3. Validasi Password Penjual (wajib saat tambah baru)
+    if (strlen($password) < 8 || strlen($password) > 64
+        || preg_match('/\s/', $password)
+        || !preg_match('/[a-z]/', $password)
+        || !preg_match('/[A-Z]/', $password)
+        || !preg_match('/\d/', $password)
+        || !preg_match('/[^A-Za-z0-9]/', $password)) {
+        $errors[] = 'Password penjual harus 8–64 karakter dan wajib mengandung huruf besar, huruf kecil, angka, serta simbol tanpa spasi.';
+    }
+} elseif ($password !== '') {
+    // Validasi Password Baru (opsional saat edit, namun jika diisi wajib memenuhi aturan)
+    if (strlen($password) < 8 || strlen($password) > 64
+        || preg_match('/\s/', $password)
+        || !preg_match('/[a-z]/', $password)
+        || !preg_match('/[A-Z]/', $password)
+        || !preg_match('/\d/', $password)
+        || !preg_match('/[^A-Za-z0-9]/', $password)) {
+        $errors[] = 'Password baru harus 8–64 karakter dan wajib mengandung huruf besar, huruf kecil, angka, serta simbol tanpa spasi.';
+    }
+}
+
 if ($errors) {
     $_SESSION['old_lapak'] = $in;
     flash_set('error', implode(' ', $errors));

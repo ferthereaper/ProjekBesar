@@ -16,9 +16,15 @@ if (($_SESSION['blok_login_sampai'] ?? 0) > time()) {
     redirect('auth/login.php');
 }
 
+// Validasi dasar input login (mencegah string kosong, spasi, atau payload berlebih)
+if ($username === '' || $password === '' || strlen($username) > 30 || strlen($password) > 64 || !preg_match('/^[A-Za-z0-9_.]+$/', $username)) {
+    flash_set('error', 'Username atau password salah.');
+    redirect('auth/login.php');
+}
+
 $st = $pdo->prepare(
     'SELECT id_pengguna AS id, nama_pengguna AS username, kata_sandi AS password, peran::text AS peran
-     FROM pengguna WHERE nama_pengguna = ?'
+     FROM pengguna WHERE LOWER(nama_pengguna) = LOWER(?)'
 );
 $st->execute([$username]);
 $user = $st->fetch();
