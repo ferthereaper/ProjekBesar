@@ -11,7 +11,7 @@ $st = $pdo->prepare(
         COALESCE(SUM(total_omzet) FILTER (WHERE date_trunc('month', tanggal_wib::timestamp) = date_trunc('month', (NOW() AT TIME ZONE 'Asia/Jakarta')::timestamp)), 0) AS bulan,
         COALESCE(SUM(total_omzet) FILTER (WHERE date_trunc('year', tanggal_wib::timestamp) = date_trunc('year', (NOW() AT TIME ZONE 'Asia/Jakarta')::timestamp)), 0) AS tahun,
         COALESCE(SUM(jumlah_pesanan_selesai) FILTER (WHERE tanggal_wib = (NOW() AT TIME ZONE 'Asia/Jakarta')::date), 0) AS jumlah_hari
-     FROM public.mv_pendapatan_harian_lapak
+     FROM public.v_pendapatan_harian_lapak
      WHERE id_pedagang = ?"
 );
 $st->execute([$lapak['id']]);
