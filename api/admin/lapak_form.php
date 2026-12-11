@@ -63,7 +63,14 @@ $daftar_kategori = ['Makanan', 'Minuman', 'Camilan'];
 
             <div class="form-group">
                 <label for="no_telepon">No Telepon</label>
-                <input type="tel" id="no_telepon" name="no_telepon" value="<?= e($lapak['no_telepon']) ?>" required maxlength="20" pattern="[0-9+\- ]{6,20}" inputmode="tel">
+                <input type="tel" id="no_telepon" name="no_telepon"
+                       value="<?= e($lapak['no_telepon']) ?>"
+                       required minlength="8" maxlength="15"
+                       pattern="[0-9]{8,15}"
+                       inputmode="numeric"
+                       title="Masukkan hanya angka (8–15 digit, tanpa spasi atau tanda + / -)."
+                       autocomplete="tel">
+                <span class="hint" id="hint-telepon">Hanya angka (8–15 digit, contoh: 081234567890).</span>
             </div>
         </div>
 
@@ -126,12 +133,30 @@ $daftar_kategori = ['Makanan', 'Minuman', 'Camilan'];
 <script>
 document.addEventListener('DOMContentLoaded', () => {
     const isEdit = <?= $edit ? 'true' : 'false' ?>;
+    const teleponEl = document.getElementById('no_telepon');
     const usernameEl = document.getElementById('username');
     const emailEl = document.getElementById('email');
     const passwordEl = document.getElementById('password');
 
     // Daftar username terlarang agar tidak diisi sembarangan
     const reservedUsernames = ['admin', 'administrator', 'root', 'superuser', 'kasir', 'system', 'guest', 'test'];
+
+    function validateTelepon() {
+        if (!teleponEl) return true;
+        // Hapus otomatis semua karakter selain angka (0-9) saat diketik atau di-paste
+        const cleaned = teleponEl.value.replace(/\D+/g, '');
+        if (teleponEl.value !== cleaned) {
+            teleponEl.value = cleaned;
+        }
+
+        let msg = '';
+        if (!/^[0-9]{8,15}$/.test(cleaned)) {
+            msg = 'Nomor telepon hanya boleh berisi angka (8–15 digit).';
+        }
+
+        teleponEl.setCustomValidity(msg);
+        return msg === '';
+    }
 
     function validateUsername() {
         if (isEdit) return true;
@@ -184,12 +209,13 @@ document.addEventListener('DOMContentLoaded', () => {
         return msg === '';
     }
 
+    if (teleponEl) teleponEl.addEventListener('input', validateTelepon);
     if (usernameEl) usernameEl.addEventListener('input', validateUsername);
     if (emailEl) emailEl.addEventListener('input', validateEmail);
     if (passwordEl) passwordEl.addEventListener('input', validatePassword);
 
     document.getElementById('formLapak').addEventListener('submit', (e) => {
-        const valid = validateUsername() & validateEmail() & validatePassword();
+        const valid = validateTelepon() & validateUsername() & validateEmail() & validatePassword();
         if (!valid) {
             e.preventDefault();
             e.target.reportValidity();
