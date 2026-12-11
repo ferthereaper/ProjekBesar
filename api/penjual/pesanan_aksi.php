@@ -23,17 +23,32 @@ try {
     }
 
     if ($aksi === 'selesai') {
-        $pdo->prepare('CALL public.sp_selesaikan_pesanan(?)')->execute([$id]);
-        flash_set('success', 'Pesanan ditandai selesai.');
+        $pdo->prepare(
+            "UPDATE pesanan
+             SET status_pesanan = 'selesai', tgl_selesai = NOW()
+             WHERE id_pesanan = ? AND id_pedagang = ? AND status_pesanan = 'diproses'"
+        )->execute([$id, $lapak['id']]);
+        $pesanSukses = 'Pesanan ditandai selesai.';
     } else {
         if (!batalkan_pesanan_tx($pdo, $id)) {
             $pdo->rollBack();
             flash_set('error', 'Pesanan sudah dibatalkan sebelumnya.');
             redirect('api/penjual/pesanan.php');
         }
-        flash_set('success', 'Pesanan dibatalkan dan stok dikembalikan.');
+        $pesanSukses = 'Pesanan dibatalkan dan stok dikembalikan.';
     }
+
     $pdo->commit();
+    flash_set('success', $pesanSukses);
+
+    // Refresh materialized view pendapatan di luar transaksi agar tidak bentrok dengan aturan blok transaksi PostgreSQL
+    if ($aksi === 'selesai') {
+        try {
+            $pdo->exec('REFRESH MATERIALIZED VIEW public.mv_pendapatan_harian_lapak');
+        } catch (Throwable $e) {
+            error_log('refresh mv_pendapatan_harian_lapak: ' . $e->getMessage());
+        }
+    }
 } catch (Throwable $e) {
     if ($pdo->inTransaction()) {
         $pdo->rollBack();
