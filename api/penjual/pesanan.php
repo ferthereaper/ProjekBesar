@@ -13,10 +13,13 @@ $st = $pdo->prepare("SELECT COUNT(*) FROM pesanan WHERE id_pedagang = ? AND stat
 $st->execute([$lapak['id']]);
 $menunggu = (int) $st->fetchColumn();
 ?>
-<section class="page-heading" data-refresh="30">
+<section class="page-heading">
     <div>
         <h1>Daftar Pesanan</h1>
-        <p>Pantau dan perbarui status pesanan yang masuk. Halaman ini diperbarui otomatis.</p>
+        <p>Pantau dan perbarui status pesanan yang masuk. Pengecekan otomatis setiap 10 detik.</p>
+    </div>
+    <div>
+        <button type="button" id="btn-suara-notif" class="btn-secondary" aria-pressed="false">🔕 Aktifkan Suara</button>
     </div>
 </section>
 

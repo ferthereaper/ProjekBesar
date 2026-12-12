@@ -74,5 +74,169 @@ $mode = $mode ?? 'app';
   <?php endif; ?>
 
   <script src="<?= e(url('assets/js/app.js')) ?>"></script>
+
+  <?php if (!empty($penjual_notif_cfg)): ?>
+  <script>
+  (function () {
+    const cfg = <?= json_encode($penjual_notif_cfg, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+    const STORAGE_KEY = 'bsf_notif_suara';
+    const state = {
+      diproses: cfg.diproses,
+      maxId: cfg.maxId,
+      menunggu: cfg.menunggu
+    };
+
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(function () {});
+      }
+      return audioCtx;
+    }
+
+    function suaraAktif() {
+      try {
+        return localStorage.getItem(STORAGE_KEY) === '1';
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function setSuaraAktif(aktif) {
+      try {
+        localStorage.setItem(STORAGE_KEY, aktif ? '1' : '0');
+      } catch (e) {}
+      perbaruiTombolSuara();
+    }
+
+    // Nada "ting-tong" ringan menggunakan Web Audio API tanpa file MP3
+    function bunyikanTing() {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const nada = [
+        { freq: 880, start: 0, dur: 0.18 },
+        { freq: 1174.66, start: 0.16, dur: 0.28 }
+      ];
+      nada.forEach(function (n) {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(n.freq, now + n.start);
+        gain.gain.setValueAtTime(0.001, now + n.start);
+        gain.gain.exponentialRampToValueAtTime(0.22, now + n.start + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + n.start + n.dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + n.start);
+        osc.stop(now + n.start + n.dur + 0.02);
+      });
+    }
+
+    const btnSuara = document.getElementById('btn-suara-notif');
+    function perbaruiTombolSuara() {
+      if (!btnSuara) return;
+      const aktif = suaraAktif();
+      btnSuara.textContent = aktif ? '🔔 Suara Aktif' : '🔕 Aktifkan Suara';
+      btnSuara.setAttribute('aria-pressed', aktif ? 'true' : 'false');
+    }
+
+    if (btnSuara) {
+      perbaruiTombolSuara();
+      btnSuara.addEventListener('click', function () {
+        const next = !suaraAktif();
+        setSuaraAktif(next);
+        if (next) bunyikanTing();
+      });
+    }
+
+    // Buka kunci AudioContext otomatis pada klik pertama di tab mana pun bila suara sudah diaktifkan
+    if (suaraAktif()) {
+      const unlock = function () {
+        getAudioCtx();
+        document.removeEventListener('pointerdown', unlock);
+        document.removeEventListener('keydown', unlock);
+      };
+      document.addEventListener('pointerdown', unlock);
+      document.addEventListener('keydown', unlock);
+    }
+
+    function perbaruiBadgeTab(jumlah) {
+      const link = document.querySelector('a[href*="api/penjual/pesanan.php"]');
+      if (!link) return;
+      let badge = link.querySelector('.tab-count, .badge, span');
+      if (jumlah > 0) {
+        if (!badge) {
+          badge = document.createElement('span');
+          badge.className = 'tab-count';
+          badge.style.marginLeft = '6px';
+          link.appendChild(badge);
+        }
+        badge.textContent = String(jumlah);
+        badge.style.display = '';
+      } else if (badge) {
+        badge.style.display = 'none';
+      }
+    }
+
+    function tampilkanBanner(jumlah) {
+      const banner = document.getElementById('banner-pesanan-baru');
+      const teks = document.getElementById('banner-pesanan-teks');
+      if (!banner || !teks) return;
+      teks.textContent = 'Ada pesanan baru masuk! Total ' + jumlah + ' pesanan perlu diproses.';
+      banner.style.display = 'flex';
+    }
+
+    let sedangCek = false;
+    async function cekPesanan() {
+      if (sedangCek || document.hidden) return;
+      sedangCek = true;
+      try {
+        const res = await fetch(cfg.cekUrl, {
+          credentials: 'same-origin',
+          headers: { 'Accept': 'application/json' }
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data || !data.ok) return;
+
+        const adaPesananBaru = (data.diproses > state.diproses) || (data.max_id > state.maxId);
+        const adaPerubahan   = (data.diproses !== state.diproses) || (data.menunggu !== state.menunggu);
+
+        perbaruiBadgeTab(data.diproses);
+
+        if (adaPesananBaru) {
+          if (suaraAktif()) bunyikanTing();
+          tampilkanBanner(data.diproses);
+        }
+
+        state.diproses = data.diproses;
+        state.maxId    = data.max_id;
+        state.menunggu = data.menunggu;
+
+        // Di halaman Pesanan, muat ulang hanya jika jumlah berubah (beri jeda 1,2 detik agar suara selesai)
+        if (cfg.isPesanan && (adaPesananBaru || adaPerubahan)) {
+          setTimeout(function () {
+            window.location.reload();
+          }, adaPesananBaru ? 1200 : 300);
+        }
+      } catch (e) {
+        // Abaikan gangguan jaringan sementara, coba lagi di siklus berikutnya
+      } finally {
+        sedangCek = false;
+      }
+    }
+
+    setInterval(cekPesanan, 10000);
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) cekPesanan();
+    });
+  })();
+  </script>
+  <?php endif; ?>
 </body>
 </html>
