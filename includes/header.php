@@ -43,6 +43,44 @@ $brandHref  = ($mode === 'app') ? $berandaUrl : $navBeranda;
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#17130f">
   <title><?= isset($page_title) ? e($page_title) . ' | ' : '' ?><?= e(APP_NAME) ?></title>
+  <!-- Favicon & Ikon Aplikasi menggunakan Logo Brawijaya Street Food (otomatis dipotong bulat transparan) -->
+  <link id="bsf-favicon" rel="icon" type="image/png" href="<?= e(url('images/logo_bsf.jpeg')) ?>">
+  <link id="bsf-shortcut-icon" rel="shortcut icon" type="image/png" href="<?= e(url('images/logo_bsf.jpeg')) ?>">
+  <link rel="apple-touch-icon" href="<?= e(url('images/logo_bsf.jpeg')) ?>">
+  <script>
+    (function () {
+      var img = new Image();
+      img.src = <?= json_encode(url('images/logo_bsf.jpeg'), JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?>;
+      img.onload = function () {
+        try {
+          var size = 128;
+          var canvas = document.createElement('canvas');
+          canvas.width = size;
+          canvas.height = size;
+          var ctx = canvas.getContext('2d');
+          if (!ctx) return;
+
+          // Potong area gambar menjadi lingkaran dengan sudut transparan
+          ctx.beginPath();
+          ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
+          ctx.closePath();
+          ctx.clip();
+
+          // Center-crop persegi (1:1) agar logo tetap proporsional
+          var s = Math.min(img.naturalWidth || img.width, img.naturalHeight || img.height);
+          var sx = ((img.naturalWidth || img.width) - s) / 2;
+          var sy = ((img.naturalHeight || img.height) - s) / 2;
+          ctx.drawImage(img, sx, sy, s, s, 0, 0, size, size);
+
+          var pngUrl = canvas.toDataURL('image/png');
+          var icon = document.getElementById('bsf-favicon');
+          var shortcut = document.getElementById('bsf-shortcut-icon');
+          if (icon) icon.href = pngUrl;
+          if (shortcut) shortcut.href = pngUrl;
+        } catch (e) {}
+      };
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
