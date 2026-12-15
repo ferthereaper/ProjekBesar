@@ -43,42 +43,37 @@ $brandHref  = ($mode === 'app') ? $berandaUrl : $navBeranda;
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#17130f">
   <title><?= isset($page_title) ? e($page_title) . ' | ' : '' ?><?= e(APP_NAME) ?></title>
-  <!-- Favicon & Ikon Aplikasi menggunakan Logo Brawijaya Street Food (otomatis dipotong bulat transparan) -->
-  <link id="bsf-favicon" rel="icon" type="image/png" href="<?= e(url('images/logo_bsf.jpeg')) ?>">
+  <!-- Favicon & Ikon Aplikasi Bulat HD Logo Brawijaya Street Food -->
+  <link id="bsf-favicon" rel="icon" type="image/png" sizes="64x64" href="<?= e(url('images/logo_bsf.jpeg')) ?>">
   <link id="bsf-shortcut-icon" rel="shortcut icon" type="image/png" href="<?= e(url('images/logo_bsf.jpeg')) ?>">
-  <link rel="apple-touch-icon" href="<?= e(url('images/logo_bsf.jpeg')) ?>">
+  <link id="bsf-apple-icon" rel="apple-touch-icon" sizes="180x180" href="<?= e(url('images/logo_bsf.jpeg')) ?>">
   <script>
     (function () {
+      function renderRoundIcon(img, size, zoom) {
+        var c = document.createElement('canvas');
+        c.width = c.height = size;
+        var ctx = c.getContext('2d');
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.beginPath();
+        ctx.arc(size / 2, size / 2, size / 2 - 0.5, 0, Math.PI * 2);
+        ctx.clip();
+        var side = Math.min(img.naturalWidth || img.width, img.naturalHeight || img.height) / zoom;
+        var sx = ((img.naturalWidth || img.width) - side) / 2;
+        var sy = ((img.naturalHeight || img.height) - side) / 2;
+        ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
+        return c.toDataURL('image/png');
+      }
       var img = new Image();
-      img.src = <?= json_encode(url('images/logo_bsf.jpeg'), JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?>;
       img.onload = function () {
         try {
-          var size = 128;
-          var canvas = document.createElement('canvas');
-          canvas.width = size;
-          canvas.height = size;
-          var ctx = canvas.getContext('2d');
-          if (!ctx) return;
-
-          // Potong area gambar menjadi lingkaran dengan sudut transparan
-          ctx.beginPath();
-          ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
-          ctx.closePath();
-          ctx.clip();
-
-          // Center-crop persegi (1:1) agar logo tetap proporsional
-          var s = Math.min(img.naturalWidth || img.width, img.naturalHeight || img.height);
-          var sx = ((img.naturalWidth || img.width) - s) / 2;
-          var sy = ((img.naturalHeight || img.height) - s) / 2;
-          ctx.drawImage(img, sx, sy, s, s, 0, 0, size, size);
-
-          var pngUrl = canvas.toDataURL('image/png');
-          var icon = document.getElementById('bsf-favicon');
-          var shortcut = document.getElementById('bsf-shortcut-icon');
-          if (icon) icon.href = pngUrl;
-          if (shortcut) shortcut.href = pngUrl;
+          var tabUrl = renderRoundIcon(img, 64, 1.35);
+          document.getElementById('bsf-favicon').href = tabUrl;
+          document.getElementById('bsf-shortcut-icon').href = tabUrl;
+          document.getElementById('bsf-apple-icon').href = renderRoundIcon(img, 180, 1.35);
         } catch (e) {}
       };
+      img.src = <?= json_encode(url('images/logo_bsf.jpeg'), JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?>;
     })();
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
