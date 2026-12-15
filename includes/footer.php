@@ -341,5 +341,184 @@ $jumlahKeranjangAwal = $tampilKeranjangMelayang && function_exists('cart_jumlah'
       })();
     </script>
   <?php endif; ?>
+
+  <?php if (!empty($penjual_notif_cfg) && is_array($penjual_notif_cfg)): ?>
+    <!-- Notifikasi Realtime & Suara Pesanan Masuk untuk Penjual -->
+    <script>
+      (function () {
+        const cfg = <?= json_encode($penjual_notif_cfg, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?>;
+        if (!cfg || !cfg.cekUrl) return;
+
+        const STORAGE_KEY = 'bsf_notif_suara';
+        const btnSuara = document.getElementById('btn-suara-notif');
+        const banner = document.getElementById('banner-pesanan-baru');
+        const bannerTeks = document.getElementById('banner-pesanan-teks');
+        const tabPesananBadge = document.querySelector('.dashboard-nav a[href*="pesanan.php"] .count');
+
+        let suaraAktif = false;
+        try {
+          suaraAktif = localStorage.getItem(STORAGE_KEY) === '1';
+        } catch (e) {}
+
+        let audioCtx = null;
+        let lastDiproses = parseInt(cfg.diproses, 10) || 0;
+        let lastMaxId = parseInt(cfg.maxId, 10) || 0;
+        let lastMenunggu = parseInt(cfg.menunggu, 10) || 0;
+        let sedangCek = false;
+        let akanReload = false;
+
+        function siapkanAudio() {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return null;
+          if (!audioCtx) {
+            audioCtx = new AudioContextClass();
+          }
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume().catch(function () {});
+          }
+          return audioCtx;
+        }
+
+        // Bunyi chime 2-nada (A5 -> D6) memakai Web Audio API tanpa perlu file MP3 eksternal
+        function bunyikanNotif() {
+          if (navigator.vibrate) {
+            try { navigator.vibrate([200, 100, 200]); } catch (e) {}
+          }
+          const ctx = siapkanAudio();
+          if (!ctx) return;
+
+          const playChime = function () {
+            const now = ctx.currentTime;
+            const nada = [
+              { freq: 880, start: 0, dur: 0.22 },
+              { freq: 1174.66, start: 0.18, dur: 0.38 }
+            ];
+
+            nada.forEach(function (n) {
+              const osc = ctx.createOscillator();
+              const gain = ctx.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(n.freq, now + n.start);
+
+              gain.gain.setValueAtTime(0.0001, now + n.start);
+              gain.gain.exponentialRampToValueAtTime(0.28, now + n.start + 0.02);
+              gain.gain.exponentialRampToValueAtTime(0.0001, now + n.start + n.dur);
+
+              osc.connect(gain);
+              gain.connect(ctx.destination);
+              osc.start(now + n.start);
+              osc.stop(now + n.start + n.dur + 0.03);
+            });
+          };
+
+          if (ctx.state === 'suspended') {
+            ctx.resume().then(playChime).catch(function () {});
+          } else {
+            playChime();
+          }
+        }
+
+        function perbaruiTampilanTombol() {
+          if (!btnSuara) return;
+          btnSuara.setAttribute('aria-pressed', suaraAktif ? 'true' : 'false');
+          btnSuara.classList.toggle('btn-success', suaraAktif);
+          btnSuara.classList.toggle('btn-secondary', !suaraAktif);
+          btnSuara.textContent = suaraAktif ? '🔔 Suara Aktif' : '🔕 Aktifkan Suara';
+        }
+
+        if (btnSuara) {
+          perbaruiTampilanTombol();
+          btnSuara.addEventListener('click', function () {
+            suaraAktif = !suaraAktif;
+            try {
+              localStorage.setItem(STORAGE_KEY, suaraAktif ? '1' : '0');
+            } catch (e) {}
+            perbaruiTampilanTombol();
+
+            if (suaraAktif) {
+              siapkanAudio();
+              bunyikanNotif();
+            }
+          });
+        }
+
+        // Buka kunci AudioContext otomatis saat interaksi pertama jika suara sudah aktif sebelumnya
+        if (suaraAktif) {
+          const unlockAudio = function () {
+            siapkanAudio();
+            document.removeEventListener('pointerdown', unlockAudio);
+            document.removeEventListener('keydown', unlockAudio);
+          };
+          document.addEventListener('pointerdown', unlockAudio, { passive: true });
+          document.addEventListener('keydown', unlockAudio, { passive: true });
+        }
+
+        function cekPesananBaru() {
+          if (sedangCek || akanReload) return;
+          sedangCek = true;
+
+          fetch(cfg.cekUrl, {
+            method: 'GET',
+            credentials: 'same-origin',
+            cache: 'no-store',
+            headers: { 'Accept': 'application/json' }
+          })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (data) {
+              if (!data || !data.ok) return;
+
+              const diproses = parseInt(data.diproses, 10) || 0;
+              const maxId = parseInt(data.max_id, 10) || 0;
+              const menunggu = parseInt(data.menunggu, 10) || 0;
+
+              if (tabPesananBadge) {
+                tabPesananBadge.textContent = diproses;
+              }
+
+              const adaPesananBaru = (maxId > lastMaxId) || (diproses > lastDiproses);
+              const jumlahBerubahDiHalamanPesanan = cfg.isPesanan && (diproses !== lastDiproses || menunggu !== lastMenunggu);
+
+              lastDiproses = diproses;
+              lastMaxId = maxId;
+              lastMenunggu = menunggu;
+
+              if (adaPesananBaru) {
+                if (banner) {
+                  if (bannerTeks) {
+                    bannerTeks.textContent = 'Ada pesanan baru masuk! (' + diproses + ' pesanan perlu diproses)';
+                  }
+                  banner.style.display = 'flex';
+                }
+                if (suaraAktif) {
+                  bunyikanNotif();
+                }
+                if (cfg.isPesanan) {
+                  akanReload = true;
+                  // Beri jeda 1,1 detik agar bunyi notifikasi selesai terdengar sebelum halaman dimuat ulang
+                  setTimeout(function () {
+                    window.location.reload();
+                  }, 1100);
+                }
+              } else if (jumlahBerubahDiHalamanPesanan) {
+                akanReload = true;
+                window.location.reload();
+              }
+            })
+            .catch(function () {})
+            .finally(function () {
+              sedangCek = false;
+            });
+        }
+
+        // Cek otomatis setiap 10 detik & saat layar HP/tab kembali dibuka
+        setInterval(cekPesananBaru, 10000);
+        document.addEventListener('visibilitychange', function () {
+          if (document.visibilityState === 'visible') {
+            cekPesananBaru();
+          }
+        });
+      })();
+    </script>
+  <?php endif; ?>
 </body>
 </html>
