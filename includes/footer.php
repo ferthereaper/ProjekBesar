@@ -1,5 +1,16 @@
 <?php
 $mode = $mode ?? 'app';
+
+// Tampilkan keranjang melayang hanya untuk pembeli/tamu saat berada di halaman Menu atau Daftar Lapak
+$tampilKeranjangMelayang = ($mode === 'app')
+    && function_exists('peran')
+    && in_array(peran(), ['guest', 'pembeli'], true)
+    && in_array($tab_aktif ?? '', ['menu', 'lapak'], true);
+
+// Hitung jumlah awal item di keranjang pembeli saat halaman pertama kali dimuat
+$jumlahKeranjangAwal = $tampilKeranjangMelayang && function_exists('cart_jumlah')
+    ? (int) cart_jumlah('cart')
+    : 0;
 ?>
   </main>
 
@@ -75,168 +86,260 @@ $mode = $mode ?? 'app';
 
   <script src="<?= e(url('assets/js/app.js')) ?>"></script>
 
-  <?php if (!empty($penjual_notif_cfg)): ?>
-  <script>
-  (function () {
-    const cfg = <?= json_encode($penjual_notif_cfg, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
-    const STORAGE_KEY = 'bsf_notif_suara';
-    const state = {
-      diproses: cfg.diproses,
-      maxId: cfg.maxId,
-      menunggu: cfg.menunggu
-    };
-
-    let audioCtx = null;
-
-    function getAudioCtx() {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return null;
-      if (!audioCtx) audioCtx = new AC();
-      if (audioCtx.state === 'suspended') {
-        audioCtx.resume().catch(function () {});
-      }
-      return audioCtx;
-    }
-
-    function suaraAktif() {
-      try {
-        return localStorage.getItem(STORAGE_KEY) === '1';
-      } catch (e) {
-        return false;
-      }
-    }
-
-    function setSuaraAktif(aktif) {
-      try {
-        localStorage.setItem(STORAGE_KEY, aktif ? '1' : '0');
-      } catch (e) {}
-      perbaruiTombolSuara();
-    }
-
-    // Nada "ting-tong" ringan menggunakan Web Audio API tanpa file MP3
-    function bunyikanTing() {
-      const ctx = getAudioCtx();
-      if (!ctx) return;
-      const now = ctx.currentTime;
-      const nada = [
-        { freq: 880, start: 0, dur: 0.18 },
-        { freq: 1174.66, start: 0.16, dur: 0.28 }
-      ];
-      nada.forEach(function (n) {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(n.freq, now + n.start);
-        gain.gain.setValueAtTime(0.001, now + n.start);
-        gain.gain.exponentialRampToValueAtTime(0.22, now + n.start + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + n.start + n.dur);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(now + n.start);
-        osc.stop(now + n.start + n.dur + 0.02);
-      });
-    }
-
-    const btnSuara = document.getElementById('btn-suara-notif');
-    function perbaruiTombolSuara() {
-      if (!btnSuara) return;
-      const aktif = suaraAktif();
-      btnSuara.textContent = aktif ? '🔔 Suara Aktif' : '🔕 Aktifkan Suara';
-      btnSuara.setAttribute('aria-pressed', aktif ? 'true' : 'false');
-    }
-
-    if (btnSuara) {
-      perbaruiTombolSuara();
-      btnSuara.addEventListener('click', function () {
-        const next = !suaraAktif();
-        setSuaraAktif(next);
-        if (next) bunyikanTing();
-      });
-    }
-
-    // Buka kunci AudioContext otomatis pada klik pertama di tab mana pun bila suara sudah diaktifkan
-    if (suaraAktif()) {
-      const unlock = function () {
-        getAudioCtx();
-        document.removeEventListener('pointerdown', unlock);
-        document.removeEventListener('keydown', unlock);
-      };
-      document.addEventListener('pointerdown', unlock);
-      document.addEventListener('keydown', unlock);
-    }
-
-    function perbaruiBadgeTab(jumlah) {
-      const link = document.querySelector('a[href*="api/penjual/pesanan.php"]');
-      if (!link) return;
-      let badge = link.querySelector('.tab-count, .badge, span');
-      if (jumlah > 0) {
-        if (!badge) {
-          badge = document.createElement('span');
-          badge.className = 'tab-count';
-          badge.style.marginLeft = '6px';
-          link.appendChild(badge);
+  <?php if ($tampilKeranjangMelayang): ?>
+    <!-- Keranjang Melayang Pembeli (Opsi 5: Bulat Amber + Pulse Ring) -->
+    <style>
+      @keyframes bsfFloatCartPopIn {
+        0% {
+          opacity: 0;
+          transform: scale(0.45) translateY(18px);
         }
-        badge.textContent = String(jumlah);
-        badge.style.display = '';
-      } else if (badge) {
-        badge.style.display = 'none';
+        65% {
+          opacity: 1;
+          transform: scale(1.08) translateY(-3px);
+        }
+        100% {
+          opacity: 1;
+          transform: scale(1) translateY(0);
+        }
       }
-    }
 
-    function tampilkanBanner(jumlah) {
-      const banner = document.getElementById('banner-pesanan-baru');
-      const teks = document.getElementById('banner-pesanan-teks');
-      if (!banner || !teks) return;
-      teks.textContent = 'Ada pesanan baru masuk! Total ' + jumlah + ' pesanan perlu diproses.';
-      banner.style.display = 'flex';
-    }
+      @keyframes bsfFloatCartBounce {
+        0%, 100% {
+          transform: scale(1);
+        }
+        40% {
+          transform: scale(1.12) translateY(-3px);
+        }
+        75% {
+          transform: scale(0.96);
+        }
+      }
 
-    let sedangCek = false;
-    async function cekPesanan() {
-      if (sedangCek || document.hidden) return;
-      sedangCek = true;
-      try {
-        const res = await fetch(cfg.cekUrl, {
-          credentials: 'same-origin',
-          headers: { 'Accept': 'application/json' }
-        });
-        if (!res.ok) return;
-        const data = await res.json();
-        if (!data || !data.ok) return;
+      @keyframes bsfFloatPulseRing {
+        0% {
+          transform: scale(1);
+          opacity: 0.75;
+        }
+        100% {
+          transform: scale(1.55);
+          opacity: 0;
+        }
+      }
 
-        const adaPesananBaru = (data.diproses > state.diproses) || (data.max_id > state.maxId);
-        const adaPerubahan   = (data.diproses !== state.diproses) || (data.menunggu !== state.menunggu);
+      /* Posisi keranjang melayang: tidak menempel terlalu ke sudut bawah layar */
+      .bsf-float-cart-wrap {
+        position: fixed;
+        bottom: 80px;
+        right: 28px;
+        z-index: 900;
+        opacity: 0;
+        transform: scale(0.45) translateY(18px);
+        pointer-events: none;
+        transition: opacity 0.28s ease, transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
 
-        perbaruiBadgeTab(data.diproses);
+      @media (min-width: 640px) {
+        .bsf-float-cart-wrap {
+          bottom: 48px;
+          right: 40px;
+        }
+      }
 
-        if (adaPesananBaru) {
-          if (suaraAktif()) bunyikanTing();
-          tampilkanBanner(data.diproses);
+      .bsf-float-cart-wrap.is-visible {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+        pointer-events: auto;
+      }
+
+      .bsf-float-cart-wrap.is-pop-in {
+        animation: bsfFloatCartPopIn 0.36s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+      }
+
+      .bsf-float-cart-inner {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .bsf-float-cart-ring {
+        position: absolute;
+        inset: 0;
+        border-radius: 9999px;
+        border: 2px solid #f5a623;
+        pointer-events: none;
+        opacity: 0;
+      }
+
+      .bsf-float-cart-ring.is-pulse {
+        animation: bsfFloatPulseRing 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      }
+
+      .bsf-float-cart-btn {
+        position: relative;
+        width: 64px;
+        height: 64px;
+        border-radius: 9999px;
+        background-color: #f5a623;
+        color: #12100e;
+        box-shadow: 0 12px 32px rgba(245, 166, 35, 0.42);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        transition: background-color 0.18s ease, transform 0.18s ease;
+      }
+
+      .bsf-float-cart-btn:hover {
+        background-color: #e09212;
+        color: #12100e;
+      }
+
+      .bsf-float-cart-btn:active {
+        transform: scale(0.95);
+      }
+
+      .bsf-float-cart-btn.is-bounce {
+        animation: bsfFloatCartBounce 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+
+      .bsf-float-cart-btn svg {
+        width: 24px;
+        height: 24px;
+        flex-shrink: 0;
+      }
+
+      .bsf-float-cart-badge {
+        position: absolute;
+        top: -4px;
+        right: -4px;
+        min-width: 26px;
+        height: 26px;
+        padding: 0 6px;
+        border-radius: 9999px;
+        background-color: #12100e;
+        color: #ffffff;
+        border: 2px solid #f5a623;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+        font-size: 12px;
+        font-weight: 800;
+        line-height: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+    </style>
+
+    <div
+      id="bsfFloatingCartWrap"
+      class="bsf-float-cart-wrap<?= $jumlahKeranjangAwal > 0 ? ' is-visible' : '' ?>"
+    >
+      <div class="bsf-float-cart-inner">
+        <span id="bsfFloatingCartRing" class="bsf-float-cart-ring" aria-hidden="true"></span>
+        <a
+          id="bsfFloatingCartBtn"
+          href="<?= e(url('api/pembeli/checkout.php')) ?>"
+          title="Lihat Keranjang (<?= $jumlahKeranjangAwal ?> item)"
+          aria-label="Lihat Keranjang (<?= $jumlahKeranjangAwal ?> item)"
+          class="bsf-float-cart-btn"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="8" cy="21" r="1.2"/>
+            <circle cx="19" cy="21" r="1.2"/>
+            <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>
+          </svg>
+          <span id="bsfFloatingCartBadge" class="bsf-float-cart-badge"><?= $jumlahKeranjangAwal ?></span>
+        </a>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        const wrap = document.getElementById('bsfFloatingCartWrap');
+        const btn = document.getElementById('bsfFloatingCartBtn');
+        const badge = document.getElementById('bsfFloatingCartBadge');
+        const ring = document.getElementById('bsfFloatingCartRing');
+        if (!wrap || !btn || !badge || !ring) return;
+
+        let currentCount = <?= $jumlahKeranjangAwal ?>;
+        let isShown = currentCount > 0;
+
+        function triggerPulse() {
+          ring.classList.remove('is-pulse');
+          void ring.offsetWidth;
+          ring.classList.add('is-pulse');
         }
 
-        state.diproses = data.diproses;
-        state.maxId    = data.max_id;
-        state.menunggu = data.menunggu;
+        function updateFloatingCart(nextCount) {
+          const count = Math.max(0, parseInt(nextCount, 10) || 0);
+          badge.textContent = count;
+          btn.setAttribute('title', 'Lihat Keranjang (' + count + ' item)');
+          btn.setAttribute('aria-label', 'Lihat Keranjang (' + count + ' item)');
 
-        // Di halaman Pesanan, muat ulang hanya jika jumlah berubah (beri jeda 1,2 detik agar suara selesai)
-        if (cfg.isPesanan && (adaPesananBaru || adaPerubahan)) {
-          setTimeout(function () {
-            window.location.reload();
-          }, adaPesananBaru ? 1200 : 300);
+          if (count <= 0) {
+            wrap.classList.remove('is-visible', 'is-pop-in');
+            isShown = false;
+            currentCount = 0;
+            return;
+          }
+
+          if (!isShown) {
+            wrap.classList.add('is-visible');
+            wrap.classList.remove('is-pop-in');
+            void wrap.offsetWidth;
+            wrap.classList.add('is-pop-in');
+            triggerPulse();
+            isShown = true;
+          } else if (count > currentCount) {
+            btn.classList.remove('is-bounce');
+            void btn.offsetWidth;
+            btn.classList.add('is-bounce');
+            triggerPulse();
+          }
+
+          currentCount = count;
         }
-      } catch (e) {
-        // Abaikan gangguan jaringan sementara, coba lagi di siklus berikutnya
-      } finally {
-        sedangCek = false;
-      }
-    }
 
-    setInterval(cekPesanan, 10000);
-    document.addEventListener('visibilitychange', function () {
-      if (!document.hidden) cekPesanan();
-    });
-  })();
-  </script>
+        // 1. Pantau perubahan angka pada badge [data-cart-count] yang diperbarui oleh app.js
+        const counterTargets = document.querySelectorAll('[data-cart-count]');
+        if (counterTargets.length > 0 && 'MutationObserver' in window) {
+          const observer = new MutationObserver(function () {
+            const raw = (counterTargets[0].textContent || '').replace(/\D+/g, '');
+            if (raw !== '') {
+              updateFloatingCart(parseInt(raw, 10));
+            }
+          });
+          counterTargets.forEach(function (el) {
+            observer.observe(el, { childList: true, characterData: true, subtree: true });
+          });
+        }
+
+        // 2. Sinkronisasi langsung dari respons JSON endpoint api/keranjang.php
+        if (typeof window.fetch === 'function') {
+          const nativeFetch = window.fetch;
+          window.fetch = function () {
+            const reqUrl = typeof arguments[0] === 'string'
+              ? arguments[0]
+              : (arguments[0] && arguments[0].url ? arguments[0].url : '');
+
+            const pending = nativeFetch.apply(this, arguments);
+            if (reqUrl.indexOf('keranjang.php') !== -1) {
+              pending.then(function (response) {
+                if (response && response.ok) {
+                  response.clone().json().then(function (data) {
+                    if (data && typeof data.jumlah === 'number') {
+                      updateFloatingCart(data.jumlah);
+                    }
+                  }).catch(function () {});
+                }
+              }).catch(function () {});
+            }
+            return pending;
+          };
+        }
+      })();
+    </script>
   <?php endif; ?>
 </body>
 </html>
