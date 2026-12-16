@@ -24,7 +24,7 @@ if ($username === '' || $password === '' || strlen($username) > 30 || strlen($pa
 
 $st = $pdo->prepare(
     'SELECT id_pengguna AS id, nama_pengguna AS username, kata_sandi AS password, peran::text AS peran
-     FROM pengguna WHERE LOWER(nama_pengguna) = LOWER(?)'
+     FROM pengguna WHERE (nama_pengguna) = (?)'
 );
 $st->execute([$username]);
 $user = $st->fetch();
