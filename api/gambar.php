@@ -9,7 +9,7 @@ require_once __DIR__ . '/../includes/koneksi.php';
 $peta = [
     'menu'  => ['menu', 'id_menu', 'gambar', 'gambar_mime'],
     'lapak' => ['pedagang', 'id_pedagang', 'logo', 'logo_mime'],
-    'qris'  => ['pedagang', 'id_pedagang', 'qris', 'qris_mime'],
+    'qris'  => ['pedagang', 'id_pedagang', 'qr', 'qr_mime'],
 ];
 
 // Daftar putih MIME gambar raster yang aman (menolak image/svg+xml, text/html, dll.)
