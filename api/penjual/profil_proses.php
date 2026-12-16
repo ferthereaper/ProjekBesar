@@ -17,7 +17,7 @@ if ($aksi === 'hapus') {
 }
 
 if ($aksi === 'hapus_qris') {
-    $pdo->prepare('UPDATE pedagang SET qris = NULL, qris_mime = NULL WHERE id_pedagang = ?')->execute([$lapak['id']]);
+    $pdo->prepare('UPDATE pedagang SET qr = NULL, qr_mime = NULL WHERE id_pedagang = ?')->execute([$lapak['id']]);
     flash_set('success', 'QRIS lapak dihapus.');
     redirect('api/penjual/profil.php');
 }
@@ -30,7 +30,7 @@ if ($aksi === 'simpan_qris') {
     }
 
     exec_dengan_blob(
-        $pdo, 'UPDATE pedagang SET qris = ?, qris_mime = ? WHERE id_pedagang = ?',
+        $pdo, 'UPDATE pedagang SET qr = ?, qr_mime = ? WHERE id_pedagang = ?',
         [$gambar['data'], $gambar['mime'], $lapak['id']], 0, $gambar['data']
     );
     flash_set('success', 'QRIS statis lapak diperbarui.');

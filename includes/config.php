@@ -41,7 +41,7 @@ if (!defined('APP_NAME')) {
                  p.nomor_telepon AS no_telepon, p.id_pengguna AS owner_id,
                  p.status_toko::text AS status_toko, u.nama_pengguna AS username, u.email_pengguna AS email,
                  (p.logo IS NOT NULL) AS punya_logo,
-                 (p.qris IS NOT NULL) AS punya_qris
+                 (p.qr IS NOT NULL) AS punya_qris
           FROM pedagang p
           JOIN pengguna u ON u.id_pengguna = p.id_pengguna)");
     // Menu
