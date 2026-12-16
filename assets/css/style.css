@@ -2205,3 +2205,191 @@ font-size: 0.8rem;
     gap: 28px;
   }
 }
+
+
+
+/* ==================== CHECKOUT KARTU RESPONSIF ==================== */
+.cc-panel-head {
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 10px;
+margin-bottom: 16px;
+}
+
+.cc-panel-head h2 {
+margin: 0;
+}
+
+.cc-lapak-pill {
+display: inline-flex;
+align-items: center;
+padding: 4px 10px;
+border-radius: 999px;
+font-size: 12px;
+font-weight: 700;
+color: #f5a623;
+background: rgba(245, 166, 35, 0.12);
+border: 1px solid rgba(245, 166, 35, 0.35);
+white-space: nowrap;
+}
+
+.cc-list {
+display: flex;
+flex-direction: column;
+gap: 12px;
+}
+
+.cc-card {
+background: rgba(255, 255, 255, 0.025);
+border: 1px solid var(--line, #332c24);
+border-radius: 14px;
+padding: 14px;
+display: flex;
+flex-direction: column;
+gap: 12px;
+transition: border-color 0.2s ease;
+}
+
+.cc-card:focus-within {
+border-color: rgba(245, 166, 35, 0.55);
+}
+
+.cc-top {
+display: flex;
+align-items: flex-start;
+justify-content: space-between;
+gap: 12px;
+}
+
+.cc-info {
+min-width: 0;
+}
+
+.cc-name {
+display: block;
+font-size: 15px;
+font-weight: 700;
+color: var(--text, #f5f2ef);
+line-height: 1.35;
+}
+
+.cc-unit {
+display: block;
+font-size: 12.5px;
+color: var(--muted, #9e958e);
+margin-top: 2px;
+}
+
+.cc-del-btn {
+padding: 6px 11px !important;
+font-size: 12px !important;
+border-radius: 9px !important;
+flex-shrink: 0;
+}
+
+.cc-note {
+width: 100% !important;
+display: block;
+background: rgba(0, 0, 0, 0.25);
+border: 1px solid var(--line-strong, #443a30);
+border-radius: 10px;
+padding: 10px 12px;
+color: var(--text, #f5f2ef);
+font-family: inherit;
+font-size: 13px;
+margin: 0 !important;
+max-width: none !important;
+transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.cc-note:focus {
+outline: none;
+border-color: #f5a623;
+box-shadow: 0 0 0 3px rgba(245, 166, 35, 0.14);
+}
+
+.cc-bottom {
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 12px;
+padding-top: 10px;
+border-top: 1px dashed var(--line, #332c24);
+}
+
+.cc-qty {
+display: inline-flex;
+align-items: center;
+gap: 10px;
+background: rgba(0, 0, 0, 0.25);
+border: 1px solid var(--line, #332c24);
+border-radius: 10px;
+padding: 4px;
+}
+
+.cc-qty .form-inline {
+display: inline-flex;
+margin: 0;
+}
+
+.cc-qty-btn {
+width: 32px;
+height: 32px;
+padding: 0;
+border-radius: 8px;
+border: 1px solid var(--line-strong, #443a30);
+background: var(--card, #201c18);
+color: var(--text, #f5f2ef);
+font-size: 16px;
+font-weight: 700;
+line-height: 1;
+cursor: pointer;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+transition: transform 0.12s ease, background-color 0.15s ease;
+}
+
+.cc-qty-btn:hover {
+background: #2c251f;
+}
+
+.cc-qty-btn:active {
+transform: scale(0.92);
+}
+
+.cc-qty-plus {
+background: #f5a623;
+border-color: #f5a623;
+color: #14110f;
+}
+
+.cc-qty-plus:hover {
+background: #e09212;
+}
+
+.cc-qty-num {
+min-width: 22px;
+text-align: center;
+font-size: 14px;
+font-weight: 800;
+color: var(--text, #f5f2ef);
+}
+
+.cc-subtotal-wrap {
+text-align: right;
+}
+
+.cc-subtotal-label {
+display: block;
+font-size: 11px;
+color: var(--muted, #9e958e);
+margin-bottom: 1px;
+}
+
+.cc-subtotal {
+font-size: 15px;
+font-weight: 800;
+color: #f5a623;
+}

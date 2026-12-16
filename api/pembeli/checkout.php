@@ -31,6 +31,7 @@ if ($lapak) {
 }
 include __DIR__ . '/../../includes/header.php';
 ?>
+
 <section class="page-heading">
     <div>
         <h1>Halaman Checkout</h1>
@@ -47,34 +48,46 @@ include __DIR__ . '/../../includes/header.php';
 <?php else: ?>
     <div class="split">
         <section class="panel">
-            <h2>Detail Pesanan</h2>
-            <div class="table-wrap">
-                <table>
-                    <thead>
-                        <tr><th>Menu</th><th>Jumlah</th><th>Subtotal</th><th><span class="sr-only">Aksi</span></th></tr>
-                    </thead>
-                    <tbody>
-                        <?php foreach ($baris as $b): ?>
-                            <tr>
-                                <td>
-                                    <span class="cart-name"><?= e($b['nama_produk']) ?></span>
-                                    <span class="cart-price"><?= e(rupiah($b['harga'])) ?> / porsi</span>
-                                    <input type="text" class="cart-note" form="form-bayar" name="catatan[<?= (int) $b['id'] ?>]" maxlength="200"
-                                           placeholder="Catatan, mis. tidak pedas" aria-label="Catatan untuk <?= e($b['nama_produk']) ?>">
-                                </td>
-                                <td>
-                                    <div class="qty">
-                                        <?= form_keranjang('dec', (int) $b['id'], '−', $kembali) ?>
-                                        <span><?= (int) $b['qty'] ?></span>
-                                        <?= form_keranjang('inc', (int) $b['id'], '+', $kembali) ?>
-                                    </div>
-                                </td>
-                                <td><?= e(rupiah($b['subtotal'])) ?></td>
-                                <td><?= form_keranjang('hapus', (int) $b['id'], 'Hapus', $kembali, 'btn-danger', 'Hapus item ini?') ?></td>
-                            </tr>
-                        <?php endforeach; ?>
-                    </tbody>
-                </table>
+            <div class="cc-panel-head">
+                <h2>Detail Pesanan</h2>
+                <span class="cc-lapak-pill"><?= e($lapak['nama_lapak']) ?></span>
+            </div>
+
+            <div class="cc-list">
+                <?php foreach ($baris as $b): ?>
+                    <article class="cc-card">
+                        <div class="cc-top">
+                            <div class="cc-info">
+                                <span class="cc-name"><?= e($b['nama_produk']) ?></span>
+                                <span class="cc-unit"><?= e(rupiah($b['harga'])) ?> / porsi</span>
+                            </div>
+                            <?= form_keranjang('hapus', (int) $b['id'], 'Hapus', $kembali, 'btn-danger cc-del-btn', 'Hapus item ini?') ?>
+                        </div>
+
+                        <input
+                            type="text"
+                            class="cc-note"
+                            form="form-bayar"
+                            name="catatan[<?= (int) $b['id'] ?>]"
+                            maxlength="200"
+                            placeholder="Catatan (opsional): mis. tidak pedas, tanpa bawang..."
+                            aria-label="Catatan untuk <?= e($b['nama_produk']) ?>"
+                        >
+
+                        <div class="cc-bottom">
+                            <div class="cc-qty">
+                                <?= form_keranjang('dec', (int) $b['id'], '−', $kembali, 'cc-qty-btn') ?>
+                                <span class="cc-qty-num"><?= (int) $b['qty'] ?></span>
+                                <?= form_keranjang('inc', (int) $b['id'], '+', $kembali, 'cc-qty-btn cc-qty-plus') ?>
+                            </div>
+
+                            <div class="cc-subtotal-wrap">
+                                <span class="cc-subtotal-label">Subtotal</span>
+                                <span class="cc-subtotal"><?= e(rupiah($b['subtotal'])) ?></span>
+                            </div>
+                        </div>
+                    </article>
+                <?php endforeach; ?>
             </div>
         </section>
 
