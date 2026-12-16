@@ -1,6 +1,6 @@
 <?php
 /**
- * Menampilkan gambar dari database: api/gambar.php?jenis=menu|lapak&id=123
+ * Menampilkan gambar dari database: api/gambar.php?jenis=menu|lapak|qris&id=123
  * Publik (dilihat pembeli/tamu). Tidak memakai session agar ringan.
  */
 require_once __DIR__ . '/../includes/koneksi.php';
@@ -9,6 +9,7 @@ require_once __DIR__ . '/../includes/koneksi.php';
 $peta = [
     'menu'  => ['menu', 'id_menu', 'gambar', 'gambar_mime'],
     'lapak' => ['pedagang', 'id_pedagang', 'logo', 'logo_mime'],
+    'qris'  => ['pedagang', 'id_pedagang', 'qris', 'qris_mime'],
 ];
 
 // Daftar putih MIME gambar raster yang aman (menolak image/svg+xml, text/html, dll.)

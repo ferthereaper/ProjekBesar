@@ -463,7 +463,7 @@ function foto_menu(array $p): string
 - Return ['data' => biner, 'mime' => ...] | null (tidak ada file / tidak valid; lihat $galat).
 - Jika ekstensi GD aktif, gambar diperkecil dan dikonversi ke JPEG (hemat ruang database).
  */
-function baca_upload_gambar(string $field, ?string &$galat = null): ?array
+function baca_upload_gambar(string $field, ?string &$galat = null, int $kualitas = 85): ?array
 {
     $galat = null;
     $f = $_FILES[$field] ?? null;
@@ -505,7 +505,7 @@ function baca_upload_gambar(string $field, ?string &$galat = null): ?array
         imagefill($dst, 0, 0, imagecolorallocate($dst, 255, 255, 255)); // latar putih untuk PNG transparan
         imagecopyresampled($dst, $src, 0, 0, 0, 0, $nw, $nh, $w, $h);
         ob_start();
-        imagejpeg($dst, null, 85);
+        imagejpeg($dst, null, max(50, min(100, $kualitas)));
         $data = (string) ob_get_clean();
         return ['data' => $data, 'mime' => 'image/jpeg'];
     }

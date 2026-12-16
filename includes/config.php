@@ -40,7 +40,8 @@ if (!defined('APP_NAME')) {
         "(SELECT p.id_pedagang AS id, p.nama_tenant AS nama_lapak, p.kategori_lapak AS kategori,
                  p.nomor_telepon AS no_telepon, p.id_pengguna AS owner_id,
                  p.status_toko::text AS status_toko, u.nama_pengguna AS username, u.email_pengguna AS email,
-                 (p.logo IS NOT NULL) AS punya_logo
+                 (p.logo IS NOT NULL) AS punya_logo,
+                 (p.qris IS NOT NULL) AS punya_qris
           FROM pedagang p
           JOIN pengguna u ON u.id_pengguna = p.id_pengguna)");
     // Menu
@@ -72,4 +73,3 @@ if (!defined('BASE')) {
         define('BASE', ($doc !== '' && str_starts_with($root, $doc)) ? substr($root, strlen($doc)) : '');
     }
 }
-

@@ -5,7 +5,7 @@ bersihkan_kedaluwarsa($pdo);
 
 $kode = (string) ($_GET['kode'] ?? '');
 $st = $pdo->prepare(
-    'SELECT p.*, l.nama_lapak, GREATEST(0, CEIL(EXTRACT(EPOCH FROM (p.kedaluwarsa_at - NOW())))) AS sisa
+    'SELECT p.*, l.nama_lapak, l.punya_qris, GREATEST(0, CEIL(EXTRACT(EPOCH FROM (p.kedaluwarsa_at - NOW())))) AS sisa
      FROM ' . SQL_PESANAN . ' p JOIN ' . SQL_LAPAK . ' l ON l.id = p.lapak_id WHERE p.kode = ?'
 );
 $st->execute([$kode]);
@@ -21,7 +21,9 @@ if (!$milikSaya) {
 }
 
 $items = ambil_items_pesanan($pdo, [(int) $p['id']])[(int) $p['id']] ?? [];
+$pakaiQrisLapak = bool_db($p['punya_qris'] ?? false);
 $qrisFile = is_file(__DIR__ . '/../../assets/img/qris.png') ? 'assets/img/qris.png' : 'assets/img/qris-contoh.svg';
+$qrisSrc = $pakaiQrisLapak ? gambar_url('qris', (int) $p['lapak_id']) : url($qrisFile);
 
 $page_title = 'Pembayaran';
 include __DIR__ . '/../../includes/header.php';
@@ -29,10 +31,10 @@ include __DIR__ . '/../../includes/header.php';
 <?php if ($p['status'] === 'menunggu'): ?>
     <section class="qris-card">
         <h1>Selesaikan Pembayaran</h1>
-        <p class="muted">Scan QRIS dan bayar sebelum waktu habis.</p>
+        <p class="muted">Scan QRIS <strong><?= e($p['nama_lapak']) ?></strong> dan bayar sebelum waktu habis.</p>
         <p class="timer" role="timer"><span data-sisa="<?= (int) $p['sisa'] ?>">--:--</span></p>
 
-        <div class="qris-code"><img src="<?= e(url($qrisFile)) ?>" alt="Kode QRIS pembayaran"></div>
+        <div class="qris-code"><img src="<?= e($qrisSrc) ?>" alt="Kode QRIS <?= e($p['nama_lapak']) ?>"></div>
 
         <div class="qris-total">
             <span>Total Transaksi</span>
@@ -40,8 +42,8 @@ include __DIR__ . '/../../includes/header.php';
         </div>
 
         <ol class="steps">
-            <li>Buka aplikasi pembayaran (LinkAja, Dana, GoPay, atau e-wallet lainnya).</li>
-            <li>Scan QRIS, kemudian bayar.</li>
+            <li>Buka aplikasi pembayaran (LinkAja, Dana, GoPay, BCA, atau mobile banking lainnya).</li>
+            <li>Scan QRIS <strong><?= e($p['nama_lapak']) ?></strong>, lalu masukkan nominal tepat sebesar <strong><?= e(rupiah($p['total_harga'])) ?></strong>.</li>
         </ol>
 
         <?php if (SIMULASI_PEMBAYARAN): ?>
