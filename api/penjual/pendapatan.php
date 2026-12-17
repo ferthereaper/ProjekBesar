@@ -17,6 +17,8 @@ $st = $pdo->prepare(
 $st->execute([$lapak['id']]);
 $r = $st->fetch();
 ?>
+
+<!-- meyusun kartu dalam grid -->
 <section class="page-heading">
     <div>
         <h1>Pendapatan</h1>

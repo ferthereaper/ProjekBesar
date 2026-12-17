@@ -15,12 +15,14 @@ $buka = $lapak['status_toko'] === 'buka';
         <h1><?= e($lapak['nama_lapak']) ?></h1>
         <p>Kelola menu dan stok. Status toko: <strong><?= $buka ? 'Buka' : 'Tutup' ?></strong></p>
     </div>
+    <!-- Tombol untuk membuka/tutup toko -->
     <form method="post" action="<?= e(url('api/penjual/toko_aksi.php')) ?>">
         <?= csrf_field() ?>
         <button type="submit" class="<?= $buka ? 'btn-danger' : 'btn-success' ?>"><?= $buka ? 'Tutup Toko' : 'Buka Toko' ?></button>
     </form>
 </section>
 
+<!-- menyimpan semua stok sekaligus -->
 <form method="post" action="<?= e(url('api/penjual/stok_simpan.php')) ?>" class="panel">
     <?= csrf_field() ?>
     <div class="page-heading">
@@ -34,6 +36,7 @@ $buka = $lapak['status_toko'] === 'buka';
         <div class="toolbar">
             <div class="search-box">
                 <i class="ic ic-search" aria-hidden="true"></i>
+                <!-- cari menu langsung tanpa reload -->
                 <input type="search" placeholder="Cari menu..." data-filter-input aria-label="Cari menu">
             </div>
         </div>
@@ -50,6 +53,7 @@ $buka = $lapak['status_toko'] === 'buka';
                             <td><?= e($p['kategori']) ?></td>
                             <td><?= e(rupiah($p['harga'])) ?></td>
                             <td>
+                                <!-- tombol - dan + untuk mengubah stok -->
                                 <div class="stepper">
                                     <button type="button" data-step="-1" aria-label="Kurangi stok">−</button>
                                     <input type="number" name="stok[<?= (int) $p['id'] ?>]" value="<?= (int) $p['stok'] ?>" min="0" max="100000" inputmode="numeric" aria-label="Stok <?= e($p['nama_produk']) ?>">
@@ -64,6 +68,7 @@ $buka = $lapak['status_toko'] === 'buka';
                 </tbody>
             </table>
         </div>
+        <!-- satu baris yang bisa disaring -->
         <p class="empty" data-filter-empty hidden>Tidak ada menu yang cocok.</p>
 
         <div class="form-actions">

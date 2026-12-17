@@ -33,6 +33,7 @@ $kembali = url('api/penjual/kasir.php');
     </div>
 </section>
 
+<!-- dua kolom: daftar produk dan pesanan -->
 <div class="split">
     <section>
         <?php if (!$produk): ?>
@@ -44,8 +45,10 @@ $kembali = url('api/penjual/kasir.php');
                     <input type="search" placeholder="Cari menu..." data-filter-input aria-label="Cari menu">
                 </div>
             </div>
+            <!-- grid kartu menu -->
             <div class="menu-grid">
                 <?php foreach ($produk as $p): $stok = (int) $p['stok']; $habis = $stok <= 0; ?>
+                <!-- satu menu: foto nama, harga, stok -->
                     <article class="menu-card<?= $habis ? ' habis' : '' ?>" data-filter-item>
                         <div class="menu-image" aria-hidden="true"><?= foto_menu($p) ?></div>
                         <div class="menu-content">
@@ -62,6 +65,7 @@ $kembali = url('api/penjual/kasir.php');
                             <?php if ($habis): ?>
                                 <button type="button" class="btn-primary" disabled>Stok habis</button>
                             <?php else: ?>
+                                <!-- membuat tombol tambah (api/keranjang.php) -->
                                 <?= form_keranjang('add', (int) $p['id'], '＋ Tambah', $kembali, 'btn-primary') ?>
                             <?php endif; ?>
                         </div>
@@ -72,6 +76,7 @@ $kembali = url('api/penjual/kasir.php');
         <?php endif; ?>
     </section>
 
+    <!-- Panel pesanan yang tetap terlihat meskipun di scroll -->
     <aside class="panel sticky">
         <h2>Pesanan di Kasir</h2>
         <?php if (!$baris): ?>
@@ -101,6 +106,7 @@ $kembali = url('api/penjual/kasir.php');
                 </table>
             </div>
 
+            <!-- total belanja -->
             <div class="total-row">
                 <span>Total</span>
                 <strong><?= e(rupiah($total)) ?></strong>

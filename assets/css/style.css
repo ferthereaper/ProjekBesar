@@ -72,6 +72,7 @@ TOKEN & RESET
 --gutter: max(20px, calc((100% - 1200px) / 2));
 }
 
+/* [SEMUA] Reset: menghapus margin dan padding bawaan browser, dan membuat padding ikut dihitung dalam ukuran elemen. */
 * {
   margin: 0;
   padding: 0;
@@ -82,6 +83,7 @@ html {
 scroll-behavior: smooth;
 }
 
+/* [SEMUA] Dasar semua halaman: latar gelap dan teks krem. Disusun atas ke bawah setinggi layar: bar atas, isi, footer. */
 body {
 display: flex;
 flex-direction: column;
@@ -93,17 +95,21 @@ line-height: 1.6;
 -webkit-font-smoothing: antialiased;
 }
 
+/* [SEMUA] Area isi mengambil sisa ruang, sehingga footer tetap di bawah walaupun isinya sedikit (misalnya Riwayat kosong). */
 main { flex: 1; }
+/* [SEMUA] Link tanpa garis bawah biru, gambar tidak keluar dari kotaknya, isian mengikuti font web. [hidden] dipakai pencarian untuk menyembunyikan menu yang tidak cocok. */
 a { color: inherit; text-decoration: none; }
 img { max-width: 100%; }
 button, input, select, textarea { font: inherit; color: inherit; }
 [hidden] { display: none !important; }
+/* [SEMUA] Font khusus judul, seperti "Selamat Datang!" di login dan "Kasir" di penjual. */
 h1, h2, h3 { font-family: var(--font-head); letter-spacing: -0.02em; }
 
 /* ========================================
 2. NAVBAR BERANDA (DASAR)
 ======================================== */
 
+/* [SEMUA] Bar paling atas berisi logo. Tetap menempel di atas saat halaman digulir. */
 .navbar {
 position: sticky;
 top: 0;
@@ -118,6 +124,7 @@ border-bottom: 1px solid var(--line);
 backdrop-filter: blur(8px);
 }
 
+/* [SEMUA] Logo dan tulisan nama web disusun berjejer. */
 .brand,
 .bn-brand {
 display: flex;
@@ -275,6 +282,7 @@ font-size: 13px;
 4. TOMBOL
 ======================================== */
 
+/* [SEMUA] Bentuk dasar semua tombol: ukuran, sudut bulat, huruf tebal, dan animasi saat disorot. Warnanya diatur di bawah. */
 .btn-primary,
 .btn-secondary,
 .btn-danger,
@@ -294,14 +302,19 @@ cursor: pointer;
 transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
+/* [SEMUA] Tombol emas untuk aksi utama. Di penjual: "Tambah Menu", "Simpan Stok", "Proses Pesanan", "Tandai Selesai". */
 .btn-primary { background: var(--gold); border-color: var(--gold); color: var(--dark); }
 .btn-primary:hover { background: var(--gold-light); border-color: var(--gold-light); transform: translateY(-1px); }
+/* [SEMUA] Tombol bergaris untuk aksi biasa. Di penjual: "Edit", "Detail", "Keluar", "Batal". */
 .btn-secondary { background: transparent; border-color: var(--line-strong); color: var(--cream); }
 .btn-secondary:hover { border-color: var(--gold); color: var(--gold); }
+/* [SEMUA] Tombol merah untuk aksi berisiko. Di penjual: "Tutup Toko", "Batalkan", "Kosongkan", "Hapus Menu". */
 .btn-danger { background: rgba(226, 87, 76, 0.12); border-color: rgba(226, 87, 76, 0.5); color: #ff8f86; }
 .btn-danger:hover { background: var(--bad); border-color: var(--bad); color: #fff; }
+/* [SEMUA] Tombol hijau. Di penjual: "Buka Toko" dan "Suara Aktif". */
 .btn-success { background: rgba(101, 199, 122, 0.12); border-color: rgba(101, 199, 122, 0.5); color: var(--ok); }
 .btn-success:hover { background: var(--ok); border-color: var(--ok); color: var(--dark); }
+/* [SEMUA] Tombol yang tidak bisa diklik jadi pudar, contohnya "Stok habis" di Kasir. .block membuat tombol selebar kotaknya. */
 button:disabled { opacity: 0.45; cursor: not-allowed; transform: none !important; }
 .block { width: 100%; }
 
@@ -486,6 +499,7 @@ align-items: center;
 gap: 12px;
 }
 
+/* [LOGIN] Link "Kembali" berpanah di kanan atas, mengarah ke beranda. Muncul juga di halaman Daftar. */
 .bn-back {
 display: inline-flex;
 align-items: center;
@@ -499,6 +513,7 @@ transition: color 0.2s ease;
 .bn-back .ic { margin: 0; }
 .bn-back:hover { color: var(--gold); }
 
+/* [SEMUA] Kapsul di kanan atas berisi nama akun yang sedang login, misalnya nama akun penjual. */
 .user-chip {
 display: inline-flex;
 align-items: center;
@@ -512,6 +527,7 @@ font-size: 0.85rem;
 
 .user-chip .ic { margin-right: 0.4em; color: var(--gold); }
 
+/* [SEMUA] Deretan menu di bawah bar atas. Di penjual: Stok Menu, Kasir, Pesanan, Riwayat, Pendapatan, Profil Lapak. Bisa digeser kalau layar sempit. */
 .dashboard-nav {
 display: flex;
 gap: 4px;
@@ -521,6 +537,7 @@ border-bottom: 1px solid var(--line);
 overflow-x: auto;
 }
 
+/* [SEMUA] Tampilan satu tab. Saat disorot jadi terang; tab halaman yang sedang dibuka jadi emas bergaris bawah. */
 .dashboard-nav a {
 display: inline-flex;
 align-items: center;
@@ -536,6 +553,7 @@ transition: color 0.2s ease, border-color 0.2s ease;
 .dashboard-nav a:hover { color: var(--cream); }
 .dashboard-nav a.active { color: var(--gold); border-bottom-color: var(--gold); }
 
+/* [SEMUA] Bulatan angka di samping tab. Di penjual menunjukkan jumlah pesanan yang sedang diproses. */
 .count {
 min-width: 22px;
 margin-left: 6px;
@@ -552,12 +570,14 @@ text-align: center;
 7. KOMPONEN UMUM
 ======================================== */
 
+/* [SEMUA] Lebar maksimal area isi (1200px) dan menaruhnya di tengah layar. */
 .page-container {
 width: min(1200px, 100% - 40px);
 margin: 0 auto;
 padding: 40px 0 72px;
 }
 
+/* [SEMUA] Baris judul: judul di kiri, tombol di kanan. Contohnya nama lapak dengan tombol "Tutup Toko". */
 .page-heading {
 display: flex;
 flex-wrap: wrap;
@@ -567,6 +587,7 @@ gap: 16px;
 margin-bottom: 28px;
 }
 
+/* [SEMUA] Ukuran dan warna judul halaman serta kalimat keterangan di bawahnya. */
 .page-heading h1 {
 display: flex;
 align-items: center;
@@ -580,6 +601,7 @@ color: var(--cream);
 .page-heading h2 { font-size: 1.35rem; font-weight: 800; color: var(--cream); }
 .page-heading p { color: var(--muted); font-size: 0.92rem; }
 
+/* [PENJUAL] Halaman Pendapatan: menyusun empat kotak (Hari, Minggu, Bulan, Tahun) berjejer, turun otomatis kalau layar sempit. */
 .dashboard-grid {
 display: grid;
 grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -587,6 +609,7 @@ gap: 16px;
 margin-bottom: 24px;
 }
 
+/* [PENJUAL] Bingkai satu kotak pendapatan. Di dalamnya label kecil dan nominal besar. */
 .stat-card {
 display: flex;
 align-items: center;
@@ -613,6 +636,7 @@ font-size: 1.4rem;
 .stat-card p { color: var(--muted); font-size: 0.85rem; }
 .stat-card h3 { font-size: 1.6rem; line-height: 1.2; }
 
+/* [SEMUA] Kotak pembungkus berlatar gelap. Di penjual membungkus "Daftar Menu", riwayat, form menu, profil, dan keranjang kasir. */
 .panel {
 margin-top: 24px;
 padding: 24px;
@@ -623,6 +647,7 @@ background: var(--card);
 
 .panel:first-child { margin-top: 0; }
 
+/* [SEMUA] Judul di dalam kotak, misalnya "Pesanan di Kasir". */
 .panel > h2 {
 display: flex;
 align-items: center;
@@ -636,9 +661,11 @@ color: var(--cream);
 .panel .page-heading { margin-bottom: 18px; }
 
 /* ---------- Form ---------- */
+/* [SEMUA] Tulisan keterangan di atas kolom, misalnya "Username", "Password", "Nama Menu", "Harga". */
 label { font-size: 0.9rem; font-weight: 600; }
 label .ic { color: var(--gold); }
 
+/* [SEMUA] Kolom isian dan pilihan: latar gelap dan melengkung. Saat diklik muncul garis emas. Dipakai form login dan form menu. */
 input, select, textarea {
 width: 100%;
 padding: 11px 14px;
@@ -655,15 +682,19 @@ border-color: var(--gold);
 box-shadow: 0 0 0 3px rgba(245, 166, 35, 0.18);
 }
 
+/* [SEMUA] Warna teks contoh ("Masukkan username") dan ukuran checkbox ("Hapus foto"). */
 input::placeholder, textarea::placeholder { color: #7d7368; }
 input[type="checkbox"], input[type="radio"] { width: auto; accent-color: var(--gold); }
+/* [SEMUA] Susunan form. Form menu dua kolom; label di atas isiannya; tombol Simpan dan Batal sejajar di bawah. */
 .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
 .form-group { display: flex; flex-direction: column; gap: 8px; }
 .form-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
 .form-grid + * { margin-top: 22px; }
 
+/* [SEMUA] Baris di atas daftar yang berisi kotak pencarian (halaman Stok dan Kasir). */
 .toolbar { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
 .toolbar select { width: auto; min-width: 180px; }
+/* [SEMUA] Kotak "Cari menu..." dengan ikon kaca pembesar di bagian dalam kiri. */
 .search-box { position: relative; flex: 1 1 260px; }
 .search-box input { padding-left: 42px; }
 
@@ -678,6 +709,7 @@ pointer-events: none;
 }
 
 /* ---------- Badge & notice ---------- */
+/* [SEMUA] Label kecil berbentuk kapsul untuk status. */
 .badge {
 display: inline-flex;
 align-items: center;
@@ -691,11 +723,13 @@ font-weight: 600;
 white-space: nowrap;
 }
 
+/* [SEMUA] Warna label: hijau (Tersedia, Selesai), emas (stok menipis, metode bayar), merah (Habis, Batal). */
 .badge-success { background: rgba(101, 199, 122, 0.14); color: var(--ok); }
 .badge-warning { background: rgba(245, 166, 35, 0.14); color: var(--gold); }
 .badge-danger { background: rgba(226, 87, 76, 0.14); color: #ff8f86; }
 .badge .ic { margin-right: 0; font-size: 0.8em; }
 
+/* [SEMUA] Kotak catatan. Di penjual ada di bawah angka pendapatan, menjelaskan cara menghitungnya. */
 .notice {
 display: flex;
 gap: 10px;
@@ -710,9 +744,11 @@ font-size: 0.9rem;
 .notice .ic { flex-shrink: 0; margin-top: 0.2em; color: var(--gold); }
 
 /* ---------- Tabel ---------- */
+/* [SEMUA] Membungkus tabel supaya bisa digeser ke samping di layar sempit (tabel Stok, Riwayat, keranjang kasir). */
 .table-wrap { position: relative; overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius-sm); }
 table { width: 100%; min-width: 640px; border-collapse: collapse; }
 
+/* [SEMUA] Baris judul kolom tabel, misalnya Menu, Kategori, Harga, Stok, Status, Aksi. */
 th {
 padding: 13px 16px;
 background: var(--card-2);
@@ -725,6 +761,7 @@ text-transform: uppercase;
 white-space: nowrap;
 }
 
+/* [SEMUA] Isi tabel: garis antar baris, baris menyala saat disorot, dan tombol di dalam tabel dibuat lebih kecil. */
 td { padding: 14px 16px; border-top: 1px solid var(--line); font-size: 0.92rem; vertical-align: middle; }
 tbody tr:hover { background: rgba(255, 255, 255, 0.03); }
 td .btn-secondary, td .btn-danger, td .btn-success { min-height: 34px; padding: 6px 12px; font-size: 0.8rem; }
@@ -733,8 +770,10 @@ td .btn-secondary, td .btn-danger, td .btn-success { min-height: 34px; padding: 
 8. MENU, LAPAK, KERANJANG, PEMBAYARAN
 ======================================== */
 
+/* [SEMUA] Susunan kartu menu di Kasir: berjejer otomatis menyesuaikan lebar layar. */
 .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px; }
 
+/* [SEMUA] Bingkai kartu menu, terangkat sedikit dan bergaris emas saat disorot. */
 .menu-card,
 .stall-card {
 border: 1px solid var(--line);
@@ -751,6 +790,7 @@ border-color: rgba(245, 166, 35, 0.4);
 
 .menu-card { display: flex; flex-direction: column; overflow: hidden; }
 
+/* [SEMUA] Bagian atas kartu menu, tempat foto atau huruf awal menu. */
 .menu-image {
 display: grid;
 place-items: center;
@@ -761,9 +801,11 @@ font-size: 2.8rem;
 }
 
 .menu-image .ic { margin: 0; }
+/* [SEMUA] Bagian bawah kartu: nama menu dan kategorinya. */
 .menu-content { display: flex; flex-direction: column; flex: 1; gap: 6px; padding: 16px; }
 .menu-content h3 { font-size: 1.05rem; }
 .menu-content p { color: var(--muted); font-size: 0.85rem; }
+/* [SEMUA] Baris harga (emas) dan label stok. Tombol "Tambah" didorong ke dasar kartu agar semua kartu rata. */
 .menu-meta { display: flex; align-items: center; justify-content: space-between; margin: 6px 0 10px; }
 .menu-meta strong { color: var(--gold); }
 .menu-content > button, .menu-content > a { margin-top: auto; }
@@ -779,6 +821,7 @@ align-items: center;
 padding: 18px;
 }
 
+/* [SEMUA] Logo bulat lapak. Di penjual tampil di halaman Profil Lapak. */
 .stall-avatar {
 display: grid;
 place-items: center;
@@ -796,11 +839,14 @@ font-size: 1.5rem;
 .stall-card .btn-primary { grid-column: 1 / -1; }
 .more-row { margin-top: 28px; text-align: center; }
 
+/* [SEMUA] Membagi Kasir jadi dua kolom: daftar menu di kiri, keranjang (380px) di kanan. */
 .split { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 24px; align-items: start; }
 .split .panel { margin-top: 0; }
 .split table { min-width: 0; }
 .split th, .split td { padding: 12px 10px; }
+/* [SEMUA] Keranjang kasir tetap terlihat saat daftar menu digulir. */
 .sticky { position: sticky; top: 96px; }
+/* [SEMUA] Tombol bulat - dan + untuk mengatur jumlah pesanan di keranjang. */
 .qty { display: inline-flex; align-items: center; gap: 8px; }
 
 .qty button {
@@ -818,8 +864,10 @@ transition: background 0.2s ease, color 0.2s ease;
 .qty button:hover { background: var(--gold); border-color: var(--gold); color: var(--dark); }
 .sticky .qty button { width: 26px; height: 26px; }
 .qty span { min-width: 24px; text-align: center; font-weight: 700; }
+/* [PENJUAL] Harga satuan kecil di bawah nama menu pada keranjang kasir. */
 .cart-price { display: block; color: var(--muted); font-size: 0.78rem; }
 
+/* [SEMUA] Baris "Total" di bawah keranjang: garis putus-putus dan nominal besar warna emas. */
 .total-row {
 display: flex;
 align-items: center;
@@ -830,6 +878,7 @@ border-top: 1px dashed var(--line-strong);
 }
 
 .total-row strong { color: var(--gold); font-size: 1.4rem; }
+/* [SEMUA] Tulisan saat data kosong ("Belum ada pesanan"). .stack menyusun tombol Proses dan Kosongkan ke bawah. */
 .empty { padding: 28px 10px; color: var(--muted); text-align: center; }
 .stack { display: grid; gap: 12px; }
 
@@ -867,14 +916,18 @@ font: 800 2.2rem var(--font-head);
 .steps li + li { margin-top: 6px; }
 .muted { color: var(--muted); font-size: 0.92rem; }
 
+/* [PENJUAL] Halaman Pesanan: kartu pesanan berjejer otomatis. */
 .order-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
 .order-card { display: flex; flex-direction: column; gap: 10px; padding: 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
+/* [SEMUA] Bagian atas kartu pesanan: kode di kiri, label metode bayar di kanan, lalu keterangan pemesan. */
 .order-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .order-head h3 { font-size: 1.05rem; }
 .order-card p { color: var(--muted); font-size: 0.88rem; }
+/* [PENJUAL] Total harga pesanan berwarna emas, dan tombol ditaruh di dasar kartu. */
 .order-total { color: var(--gold) !important; font-weight: 800; }
 .order-card .btn-primary, .order-card .btn-secondary { margin-top: auto; }
 
+/* [PENJUAL] Tulisan kecil di bawah daftar, misalnya keterangan "Menampilkan 100 transaksi" di Riwayat. */
 .copy { padding: 18px 20px; color: var(--muted); font-size: 0.8rem; text-align: center; }
 footer.copy { border-top: 1px solid var(--line); }
 .panel .copy { padding: 14px 0 0; text-align: left; }
@@ -883,6 +936,7 @@ footer.copy { border-top: 1px solid var(--line); }
 9. LOGIN & DAFTAR
 ======================================== */
 
+/* [LOGIN] Latar halaman login: foto suasana yang digelapkan, setinggi layar. Halaman Daftar memakai latar yang sama. */
 .auth-body {
 display: flex;
 flex-direction: column;
@@ -893,6 +947,7 @@ url("../img/bg.jpg") center / cover,
 var(--dark);
 }
 
+/* [LOGIN] Menaruh kotak login tepat di tengah layar. */
 .auth-container {
 flex: 1;
 display: flex;
@@ -903,6 +958,7 @@ gap: 28px;
 padding: 24px 20px 40px;
 }
 
+/* [LOGIN] Kotak login: lebar maksimal 460px, sudut melengkung, garis tipis, dan bayangan. */
 .auth-card {
 width: min(460px, 100%);
 padding: 36px 32px;
@@ -925,12 +981,16 @@ font-size: 1.6rem;
 }
 
 .auth-icon .ic { margin: 0; }
+/* [LOGIN] Judul "Selamat Datang!" dan kalimat "Masuk ke akunmu..." di bawahnya. */
 .auth-card h1 { margin-bottom: 6px; font-size: 1.7rem; font-weight: 800; color: var(--cream); text-align: center; }
 .auth-description { margin-bottom: 26px; color: var(--muted); font-size: 0.92rem; text-align: center; }
+/* [LOGIN] Memberi jarak rata antar isian: Username, Password, Masuk sebagai, dan tombol Masuk. */
 .auth-card form { display: grid; gap: 18px; }
+/* [LOGIN] Kolom password diberi ruang di kanan supaya ketikan tidak tertutup ikon mata. */
 .password-wrapper { position: relative; }
 .password-wrapper input { padding-right: 50px; }
 
+/* [LOGIN] Tombol ikon mata di dalam kolom password untuk melihat atau menyembunyikan password. */
 .password-toggle {
 position: absolute;
 top: 50%;
@@ -951,9 +1011,11 @@ transform: translateY(-50%);
 .password-toggle .ic { margin: 0; }
 .auth-options { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; font-size: 0.88rem; }
 .remember-label { display: flex; align-items: center; gap: 8px; font-weight: 400; color: var(--text); }
+/* [LOGIN] Link berwarna emas "Daftar sekarang". */
 .auth-link, .auth-register a, .auth-footer a { color: var(--gold); font-weight: 600; }
 .auth-link:hover, .auth-register a:hover { color: var(--gold-light); text-decoration: underline; }
 
+/* [LOGIN] Tombol besar "Masuk" selebar kotak, sedikit naik saat disorot. */
 .auth-submit {
 display: flex;
 align-items: center;
@@ -975,9 +1037,11 @@ transition: background 0.2s ease, transform 0.2s ease;
 .auth-message:empty { display: none; }
 .auth-message.success { color: var(--ok); }
 .auth-message.error { color: #ff8f86; }
+/* [LOGIN] Pemisah "atau" dengan garis di kiri dan kanannya. */
 .auth-divider { display: flex; align-items: center; gap: 14px; margin: 22px 0; color: var(--muted); font-size: 0.85rem; }
 .auth-divider::before, .auth-divider::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 
+/* [LOGIN] Tombol bergaris "Jelajahi Menu sebagai Tamu". */
 .auth-guest {
 display: flex;
 align-items: center;
@@ -992,6 +1056,7 @@ transition: border-color 0.2s ease, color 0.2s ease;
 }
 
 .auth-guest:hover { border-color: var(--gold); color: var(--gold); }
+/* [LOGIN] Kalimat "Belum memiliki akun?" di bagian paling bawah kotak. */
 .auth-register { margin-top: 20px; color: var(--muted); font-size: 0.9rem; text-align: center; }
 .auth-information { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; width: min(900px, 100%); }
 
@@ -1024,6 +1089,7 @@ to { opacity: 1; transform: translateY(0); }
 11. RESPONSIF
 ======================================== */
 
+/* [SEMUA] Layar di bawah 1000px: Kasir jadi satu kolom, keranjang pindah ke bawah daftar menu. */
 @media (max-width: 1000px) {
 .split { grid-template-columns: minmax(0, 1fr); }
 .sticky { position: static; }
@@ -1036,6 +1102,7 @@ to { opacity: 1; transform: translateY(0); }
 .footer-container { gap: 20px; }
 }
 
+/* [SEMUA] Layar HP: isi dan kotak dirapatkan, nama akun disembunyikan, form jadi satu kolom, kotak login dipersempit jaraknya. */
 @media (max-width: 700px) {
 .page-container { width: calc(100% - 32px); padding: 28px 0 48px; }
 .bn { padding-inline: 16px; }
@@ -1063,6 +1130,7 @@ to { opacity: 1; transform: translateY(0); }
 12. AKSESIBILITAS
 ======================================== */
 
+/* [SEMUA] Garis emas pada tombol atau link yang dipilih lewat keyboard. */
 a:focus-visible,
 button:focus-visible,
 summary:focus-visible {
@@ -1070,6 +1138,7 @@ outline: 2px solid var(--gold-light);
 outline-offset: 3px;
 }
 
+/* [SEMUA] Animasi dimatikan kalau perangkat diatur untuk mengurangi gerakan. */
 @media (prefers-reduced-motion: reduce) {
 *,
 *::before,
@@ -1084,6 +1153,7 @@ scroll-behavior: auto !important;
 13. IKON (garis tipis, ikut warna teks)
 ======================================== */
 
+/* [SEMUA] Bentuk dasar ikon yang digambar dari SVG, warnanya mengikuti teks. */
 .ic {
 display: inline-block;
 flex-shrink: 0;
@@ -1096,6 +1166,7 @@ background-color: currentColor;
 mask: var(--i) center / contain no-repeat;
 }
 
+/* [SEMUA] Gambar ikon: kaca pembesar, mata terbuka, mata dicoret (login), dan panah kembali. */
 .ic-search { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M21 21l-4.35-4.35'/%3E%3C/svg%3E"); }
 .ic-eye { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E"); }
 .ic-eye-off { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 3l18 18'/%3E%3Cpath d='M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6A16 16 0 0 0 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2'/%3E%3C/svg%3E"); }
@@ -1118,6 +1189,7 @@ mask: var(--i) center / contain no-repeat;
 .ic-cookie { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3a9 9 0 1 0 9 9 4 4 0 0 1-4-4 4 4 0 0 1-5-5z'/%3E%3Cpath d='M8 11h.01M12 16h.01M16 14h.01M9 15h.01'/%3E%3C/svg%3E"); }
 
 /* ---------- Penyesuaian Token & Ukuran Teks ---------- */
+/* [SEMUA] Penyesuaian: menimpa aturan di atas, memperbesar teks dan mengganti font agar lebih mudah dibaca. */
 :root {
 --font-head: 'Bricolage Grotesque', 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
 --text: #e8e1d6;
@@ -1144,6 +1216,7 @@ th                      { font-size: 0.8125rem; }
 .page-heading h1        { font-size: 2rem; }
 
 /* Tombol minimal 44px */
+/* [SEMUA] Tombol dibuat minimal 44px supaya mudah ditekan jari; tombol di tabel dan - + ikut disesuaikan. */
 .btn-primary, .btn-secondary, .btn-danger, .btn-success {
 min-height: 44px;
 font-size: 0.95rem;
@@ -1152,6 +1225,7 @@ td .btn-secondary, td .btn-danger, td .btn-success { min-height: 40px; font-size
 .qty button { width: 38px; height: 38px; }
 .sticky .qty button { width: 34px; height: 34px; }
 
+/* [SEMUA] Warna abu untuk tombol "Stok habis". */
 .menu-content > button:disabled {
 background: var(--card-2);
 border-color: var(--card-2);
@@ -1159,6 +1233,7 @@ color: var(--muted);
 opacity: 1;
 }
 
+/* [SEMUA] Garis fokus pada kolom isian dan warna label status yang lebih terang. */
 input:focus-visible, select:focus-visible, textarea:focus-visible {
 outline: 2px solid var(--gold-light);
 outline-offset: 2px;
@@ -1173,6 +1248,7 @@ font-weight: 600;
 .badge-success { color: #7ddc92; }
 .badge-danger  { color: #ff9a92; }
 
+/* [SEMUA] Ikon hiasan disembunyikan. Yang tetap tampil antara lain ikon pencarian, mata password, dan panah kembali. */
 .ic { display: none; }
 .search-box .ic,
 .password-toggle .ic,
@@ -1186,6 +1262,7 @@ font-weight: 600;
 .footer-heading { margin-bottom: 12px; }
 
 .stat-icon { display: none; }
+/* [PENJUAL] Menimpa kotak pendapatan: label di atas dan nominal besar di bawahnya. */
 .stat-card { display: block; }
 .stat-card h3 { font-family: var(--font-head); font-size: 2rem; letter-spacing: -0.03em; }
 
@@ -1205,6 +1282,7 @@ border-radius: 0;
 background: var(--logo) center / contain no-repeat;
 }
 
+/* [SEMUA] Ukuran akhir logo dan tulisan di bar atas. */
 .brand {
 display: flex;
 align-items: center;
@@ -1245,9 +1323,11 @@ max-width: 720px;
 .hero-note { margin-inline: auto; font-size: 14px; text-align: center; }
 
 .stall-card { padding-top: 22px; }
+/* [SEMUA] Ukuran akhir logo lapak (56px), gambar dipotong mengisi lingkaran. */
 .stall-avatar { width: 56px; height: 56px; border-radius: 50%; overflow: hidden; }
 .stall-avatar img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
+/* [SEMUA] Ukuran akhir area foto menu. Kalau kosong muncul tulisan "Foto menu". */
 .menu-image {
 height: 150px;
 overflow: hidden;
@@ -1267,9 +1347,11 @@ font-size: 0.9rem;
 14. TAMBAHAN UNTUK VERSI PHP
 ======================================== */
 
+/* [SEMUA] Form kecil di balik tombol - dan + dibuat sejajar, tidak turun baris. */
 .form-inline { display: inline; margin: 0; }
 .qty .form-inline { display: contents; }
 
+/* [SEMUA] Kotak pesan setelah aksi: info (emas), berhasil (hijau), gagal (merah). Contohnya "password salah" di login atau "Menu dihapus" di penjual. */
 .flash {
 margin-bottom: 20px;
 padding: 14px 18px;
@@ -1283,6 +1365,7 @@ font-size: 0.92rem;
 .flash-error { border-color: rgba(226, 87, 76, 0.45); background: rgba(226, 87, 76, 0.1); color: #ff9a92; }
 .auth-card .flash { margin: 0 0 18px; }
 
+/* [SEMUA] Notifikasi kecil yang melayang di bawah layar, diatur oleh app.js. */
 .toast {
 position: fixed;
 left: 50%;
@@ -1302,6 +1385,7 @@ transform: translateX(-50%);
 }
 .toast.error { border-color: rgba(226, 87, 76, 0.55); color: #ff9a92; }
 
+/* [PENJUAL] Halaman Stok: tombol -, kolom angka stok, dan tombol +. */
 .stepper { display: inline-flex; align-items: center; gap: 6px; }
 
 .stepper button {
@@ -1321,22 +1405,28 @@ transition: background 0.2s ease, color 0.2s ease;
 .stepper input::-webkit-outer-spin-button,
 .stepper input::-webkit-inner-spin-button { margin: 0; -webkit-appearance: none; }
 
+/* [SEMUA] Huruf awal menu sebagai pengganti foto, pudar kalau menu habis. */
 .menu-initial { grid-area: 1 / 1; color: rgba(245, 166, 35, 0.75); font: 800 2.4rem var(--font-head); letter-spacing: -0.02em; }
 .menu-image:has(.menu-initial)::after { content: none; }
 .menu-card.habis .menu-initial { opacity: 0.45; }
 .stall-avatar { font: 800 1.1rem var(--font-head); }
+/* [SEMUA] Tombol "Tambah" dibuat selebar kartu menu. */
 .menu-content > form { display: block; margin-top: auto; }
 .menu-content > form .btn-primary { width: 100%; }
 
 .cart-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+/* [PENJUAL] Nama menu di tabel keranjang kasir. */
 td .cart-name { display: block; font-weight: 600; color: var(--cream); }
 .text-right { text-align: right; }
 
+/* [PENJUAL] Daftar item di kartu pesanan: jumlah dan nama di kiri, harga di kanan. */
 .order-items { display: grid; gap: 4px; list-style: none; }
 .order-items li { display: flex; justify-content: space-between; gap: 10px; color: var(--text); font-size: 0.9rem; }
+/* [PENJUAL] Tombol "Tandai Selesai" dan "Batalkan" berdampingan sama lebar. */
 .order-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto; }
 .order-actions form { flex: 1 1 140px; }
 .order-actions button { width: 100%; }
+/* [PENJUAL] Baris nama pemesan dan waktu pesanan. */
 .order-meta { color: var(--muted); font-size: 0.85rem; }
 
 .status-mark {
@@ -1359,8 +1449,10 @@ font-weight: 800;
 .qris-card p + p { margin-top: 8px; }
 .pay-summary { width: min(440px, 100%); margin: 24px auto 0; }
 
+/* [SEMUA] Teks bantuan kecil (syarat ukuran gambar). .full membuat satu isian memakai dua kolom form. */
 .hint { color: var(--muted); font-size: 0.82rem; }
 .form-grid .full { grid-column: 1 / -1; }
+/* [SEMUA] Judul pemisah di dalam kotak, misalnya "QRIS Statis Lapak" dan "Zona Berbahaya". */
 .section-title { margin: 26px 0 14px; padding-top: 22px; border-top: 1px solid var(--line); font-size: 1.1rem; }
 .link-gold { color: var(--gold); font-weight: 600; }
 .link-gold:hover { color: var(--gold-light); text-decoration: underline; }
@@ -1371,9 +1463,11 @@ font-weight: 800;
 .cart-actions button { white-space: nowrap; }
 
 .cart-note { margin-top: 8px; padding: 8px 10px; font-size: 0.85rem; }
+/* [SEMUA] Catatan pembeli di tiap item pesanan, dan foto menu habis yang dipudarkan. */
 .item-note { display: block; margin-top: 2px; color: var(--gold); font-size: 0.82rem; font-style: italic; }
 
 .menu-card.habis .menu-image img { opacity: 0.45; }
+/* [PENJUAL] Pratinjau gambar sebelum diunggah, susunan logo dan nama lapak di Profil, serta checkbox "Hapus foto". */
 .foto-preview { display: block; width: 160px; max-width: 100%; aspect-ratio: 4 / 3; margin: 0 0 10px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); object-fit: cover; }
 .profil-logo { display: flex; align-items: center; gap: 16px; margin-bottom: 22px; }
 .profil-avatar { flex: none; width: 84px; height: 84px; font-size: 2rem; }
@@ -1387,6 +1481,7 @@ main > .hero { flex: 1; padding-bottom: 72px; }
 /* ========================================
 15. HP KECIL (<= 480px)
 ======================================== */
+/* [SEMUA] HP kecil (480px ke bawah): judul dan kotak mengecil, pencarian dan tombol jadi selebar layar. */
 @media (max-width: 480px) {
 .nav-link { padding: 8px 12px; font-size: 14px; }
 .brand-text small { display: none; }
@@ -1459,6 +1554,7 @@ overflow-wrap: anywhere;
 /* ========================================
 17. MENU: 2 KOLOM DI HP
 ======================================== */
+/* [SEMUA] Kasir di HP: kartu menu jadi 2 kolom, foto dan teks diperkecil. */
 @media (max-width: 899px) {
 .menu-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 
@@ -1475,6 +1571,7 @@ overflow-wrap: anywhere;
 .menu-content .btn-primary { width: 100%; min-height: 42px; padding: 6px; font-size: 0.85rem; }
 }
 
+/* [SEMUA] Layar sangat sempit: kartu menu jadi 1 kolom. */
 @media (max-width: 339px) {
 .menu-grid { grid-template-columns: minmax(0, 1fr); }
 }
@@ -1820,6 +1917,7 @@ transition: background 0.2s ease, transform 0.2s ease;
 20. NAVBAR SERAGAM & RESPONSIF (SEMUA HALAMAN)
 ======================================== */
 
+/* [SEMUA] Bar atas versi akhir, menimpa aturan sebelumnya: warna, garis, dan posisi menempel. */
 .navbar {
 position: sticky;
 top: 0;
@@ -1832,6 +1930,7 @@ box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
 backdrop-filter: blur(12px);
 }
 
+/* [SEMUA] Isi bar atas: logo di kiri, tombol di kanan. */
 .navbar-inner {
 display: flex;
 align-items: center;
@@ -1850,6 +1949,7 @@ padding: 0 24px;
 }
 
 /* Brand Logo & Teks BRAWIJAYA StreetFood */
+/* [SEMUA] Logo bulat dengan tulisan BRAWIJAYA (krem) dan StreetFood (emas). */
 .navbar .brand {
 display: inline-flex;
 align-items: center;
@@ -1939,6 +2039,7 @@ font-weight: 600;
 }
 
 /* Aksi Kanan & Tombol Pill Masuk */
+/* [SEMUA] Kelompok tombol di kanan atas, misalnya nama akun dan "Keluar". */
 .nav-actions {
 display: flex;
 align-items: center;
@@ -1971,6 +2072,7 @@ width: 16px;
 height: 16px;
 }
 
+/* [SEMUA] Ukuran kecil untuk tombol "Keluar". */
 .btn-nav-compact {
 min-height: 36px;
 padding: 6px 14px;
@@ -2048,6 +2150,7 @@ color: var(--gold);
 }
 
 /* Aturan Responsif Mobile (<= 768px) */
+/* [SEMUA] Bar atas di HP: logo mengecil dan tulisan nama web jadi dua baris. */
 @media (max-width: 768px) {
 .navbar {
 flex-direction: row;
@@ -2083,6 +2186,7 @@ font-size: 0.8rem;
 /* ========================================
 21. FOOTER SENADA NAVBAR (#26211c)
 ======================================== */
+/* [SEMUA] Footer (bagian paling bawah) berwarna senada dengan bar atas. */
 .bsf-footer {
   background: #26211c;
   border-top: 1px solid rgba(255, 255, 255, 0.15);
@@ -2182,6 +2286,7 @@ font-size: 0.8rem;
   flex-shrink: 0;
 }
 
+/* [SEMUA] Teks hak cipta di footer. */
 .bsf-footer-bottom {
   padding-top: 22px;
   font-size: 13px;
@@ -2189,6 +2294,7 @@ font-size: 0.8rem;
   text-align: center;
 }
 
+/* [SEMUA] Footer ringkas, dipakai di halaman login dan penjual. */
 .bsf-footer-compact .bsf-footer-inner {
   padding-top: 20px;
   padding-bottom: 20px;

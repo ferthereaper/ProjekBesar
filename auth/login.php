@@ -9,6 +9,7 @@ $page_title = 'Login';
 $mode = 'auth';
 include __DIR__ . '/../includes/header.php';
 ?>
+<!-- kotak kartu pembungkus seluruh form -->
 <section class="auth-card">
     <img src="<?= e(url('images/logo_bsf.jpeg')) ?>" alt="Logo BSF" class="auth-logo">
 
@@ -17,22 +18,27 @@ include __DIR__ . '/../includes/header.php';
         Masuk ke akunmu untuk mengakses layanan <?= e(APP_NAME) ?>.
     </p>
 
+    <!-- pesan error / sukses muncul hanya jika ada -->
     <?php if ($flash): ?>
         <p class="flash flash-<?= e($flash['type']) ?>" role="status"><?= e($flash['pesan']) ?></p>
     <?php endif; ?>
 
+    <!-- mengirim data login ke server -->
     <form method="post" action="<?= e(url('auth/proses_login.php')) ?>" autocomplete="on">
         <?= csrf_field() ?>
 
+        <!-- membungkus satu label satu input -->
         <div class="form-group">
             <label for="username">Username</label>
             <input type="text" id="username" name="username" placeholder="Masukkan username"
                    required autocomplete="username" maxlength="50">
         </div>
 
+        <!-- menyatukan input password dan simbol mata -->
         <div class="form-group">
             <label for="password">Password</label>
             <div class="password-wrapper">
+                <!-- pass disamarkan -->
                 <input type="password" id="password" name="password" placeholder="Masukkan password"
                        required autocomplete="current-password">
                 <button type="button" class="password-toggle" data-toggle-password="#password" aria-label="Tampilkan password">
@@ -50,6 +56,7 @@ include __DIR__ . '/../includes/header.php';
             </select>
         </div>
 
+        <!-- tombol submit untuk mengirim form -->
         <button type="submit" class="auth-submit">Masuk</button>
     </form>
 

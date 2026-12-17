@@ -38,6 +38,7 @@ $adaQris = bool_db($lapak['punya_qris'] ?? false);
         <input type="hidden" name="aksi" value="simpan">
         <div class="form-group">
             <label for="logo">Logo Lapak</label>
+            <!-- pilih gambar JPG/PNG/WebP -->
             <input type="file" id="logo" name="logo" accept="image/jpeg,image/png,image/webp" required data-preview="#logo-baru">
             <img id="logo-baru" class="foto-preview" alt="Pratinjau logo baru" hidden>
             <span class="hint">JPG, PNG, atau WebP, maks. 2 MB. Gunakan gambar persegi; akan tampil bulat.</span>

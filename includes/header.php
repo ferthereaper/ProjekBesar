@@ -154,6 +154,7 @@ $brandHref  = ($mode === 'app') ? $berandaUrl : $navBeranda;
       <?php else: ?>
         <!-- Aksi Kanan Halaman Pembeli, Penjual, & Admin -->
         <div class="nav-actions">
+          <!-- Menampilkan nama pengguna yang sedang login -->
           <span class="user-chip"><?= e($login ? ($_SESSION['username'] ?? 'User') : 'Tamu') ?></span>
           <?php if ($login): ?>
             <form method="post" action="<?= e(url('auth/logout.php')) ?>" class="form-inline">
@@ -217,7 +218,9 @@ $brandHref  = ($mode === 'app') ? $berandaUrl : $navBeranda;
 
   <?php else: ?>
     <?php if (!empty($tabs)): ?>
+      <!-- deretan tab penjual -->
       <nav class="dashboard-nav" aria-label="Navigasi">
+        <!-- membuat tab otomatis dari daftar -->
         <?php foreach ($tabs as $t): ?>
           <a href="<?= e(url($t['href'])) ?>"<?= ($tab_aktif ?? '') === $t['key'] ? ' class="active" aria-current="page"' : '' ?>>
             <?= e($t['label']) ?>
