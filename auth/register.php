@@ -1,31 +1,39 @@
 <?php
+/* Memuat fungsi bantu (cek login, redirect, token form, dan lain-lain) */
 require_once __DIR__ . '/../includes/functions.php';
 
+/* Yang sudah login tidak perlu daftar: langsung diarahkan ke beranda sesuai perannya */
 if (sudah_login()) {
     redirect(beranda_peran((string) $_SESSION['role']));
 }
 
+/* Mengambil username dan email yang tadi diketik kalau pendaftaran gagal, lalu dihapus dari session */
 $old = $_SESSION['old_register'] ?? [];
 unset($_SESSION['old_register']);
 
+/* Judul tab "Buat Akun", mode halaman auth (latar foto, kotak di tengah), lalu pasang header */
 $page_title = 'Buat Akun';
 $mode = 'auth';
 include __DIR__ . '/../includes/header.php';
 ?>
+<?php /* KOTAK REGISTER di tengah layar: judul "Buat Akun Baru" dan keterangannya */ ?>
 <section class="auth-card">
     <div class="auth-icon" aria-hidden="true"></div>
 
     <h1>Buat Akun Baru</h1>
     <p class="auth-description">Daftar untuk menikmati layanan <?= e(APP_NAME) ?>.</p>
 
+    <?php /* Kotak pesan: muncul kalau server menolak, misalnya username sudah dipakai */ ?>
     <?php if ($flash): ?>
         <p class="flash flash-<?= e($flash['type']) ?>" role="status"><?= e($flash['pesan']) ?></p>
     <?php endif; ?>
 
+    <?php /* FORM DAFTAR: dikirim ke proses_register.php, disertai token rahasia (csrf) agar tidak bisa dipalsukan */ ?>
     <form id="formRegister" method="post" action="<?= e(url('auth/proses_register.php')) ?>">
         <?= csrf_field() ?>
 
         <div class="form-group">
+            <?php /* Kolom USERNAME: 4-20 karakter, diawali huruf. value mengisi ulang ketikan lama; teks kecil di bawahnya petunjuk */ ?>
             <label for="username">Username</label>
             <input type="text" id="username" name="username"
                    value="<?= e($old['username'] ?? '') ?>"
@@ -38,6 +46,7 @@ include __DIR__ . '/../includes/header.php';
         </div>
 
         <div class="form-group">
+            <?php /* Kolom EMAIL: harus format lengkap seperti nama@gmail.com */ ?>
             <label for="email">Email</label>
             <input type="email" id="email" name="email"
                    value="<?= e($old['email'] ?? '') ?>"
@@ -49,6 +58,7 @@ include __DIR__ . '/../includes/header.php';
         </div>
 
         <div class="form-group">
+            <?php /* Kolom PASSWORD: minimal 8 karakter, wajib huruf besar, kecil, angka, simbol, tanpa spasi */ ?>
             <label for="password">Password</label>
             <input type="password" id="password" name="password"
                    placeholder="Minimal 8 karakter" required
@@ -60,6 +70,7 @@ include __DIR__ . '/../includes/header.php';
         </div>
 
         <div class="form-group">
+            <?php /* Kolom KONFIRMASI: password diketik ulang dan harus sama */ ?>
             <label for="konfirmasi">Konfirmasi Password</label>
             <input type="password" id="konfirmasi" name="konfirmasi"
                    placeholder="Ulangi password" required
@@ -67,9 +78,11 @@ include __DIR__ . '/../includes/header.php';
                    autocomplete="new-password" data-sama-dengan="#password">
         </div>
 
+        <?php /* Tombol emas "Daftar Sekarang" */ ?>
         <button type="submit" class="auth-submit">Daftar Sekarang</button>
     </form>
 
+    <?php /* Di bawah form: garis "atau", tombol lihat menu sebagai tamu, dan link ke halaman login */ ?>
     <div class="auth-divider"><span>atau</span></div>
 
     <a href="<?= e(url('api/pembeli/lapak.php')) ?>" class="auth-guest">Lihat Menu sebagai Tamu</a>
@@ -80,8 +93,10 @@ include __DIR__ . '/../includes/header.php';
     </p>
 </section>
 
+<?php /* PENGECEKAN DI BROWSER: menampilkan pesan salah sebelum form dikirim ke server */ ?>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
+    // Mengambil keempat kolom isian, dan daftar username yang dilarang
     const usernameEl = document.getElementById('username');
     const emailEl = document.getElementById('email');
     const passwordEl = document.getElementById('password');
@@ -89,6 +104,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const reservedUsernames = ['admin', 'administrator', 'root', 'superuser', 'kasir', 'system', 'guest', 'test'];
 
+    // Cek username: format, titik/garis bawah berurutan atau di akhir, dan nama terlarang
     function validateUsername() {
         const val = usernameEl.value.trim();
         let msg = '';
@@ -105,6 +121,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return msg === '';
     }
 
+    // Cek format email
     function validateEmail() {
         const val = emailEl.value.trim();
         let msg = '';
@@ -117,6 +134,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return msg === '';
     }
 
+    // Cek panjang, spasi, dan kombinasi karakter password; konfirmasinya ikut dicek ulang
     function validatePassword() {
         const val = passwordEl.value;
         let msg = '';
@@ -134,6 +152,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return msg === '';
     }
 
+    // Cek konfirmasi sama dengan password
     function validateKonfirmasi() {
         const msg = (konfirmasiEl.value !== passwordEl.value)
             ? 'Konfirmasi password tidak cocok dengan password.'
@@ -142,11 +161,13 @@ document.addEventListener('DOMContentLoaded', () => {
         return msg === '';
     }
 
+    // Setiap kali mengetik, kolom terkait langsung dicek
     usernameEl.addEventListener('input', validateUsername);
     emailEl.addEventListener('input', validateEmail);
     passwordEl.addEventListener('input', validatePassword);
     konfirmasiEl.addEventListener('input', validateKonfirmasi);
 
+    // Saat tombol Daftar diklik: semua dicek; kalau ada yang salah, pengiriman dibatalkan dan pesannya ditampilkan
     document.getElementById('formRegister').addEventListener('submit', (e) => {
         const valid = validateUsername() & validateEmail() & validatePassword() & validateKonfirmasi();
         if (!valid) {
@@ -156,4 +177,5 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
 </script>
+<?php /* Memasang footer (bagian bawah halaman) */ ?>
 <?php include __DIR__ . '/../includes/footer.php'; ?>
